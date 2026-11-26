@@ -5,15 +5,6 @@ Sistema web para o casal organizar o **orçamento, os fornecedores, as despesas 
 > Projeto Integrador Transdisciplinar em Engenharia de Software II · Lucas Batista Simioni
 > Documento de planejamento: [`documento-de-planejamento.pdf`](docs/situacao-1-planejamento/documento-de-planejamento.pdf)
 
-| | |
-|---|---|
-| Sistema publicado | https://aceito-ym5f.onrender.com |
-| Vídeo de apresentação | [`docs/situacao-2-desenvolvimento/video-1.md`](docs/situacao-2-desenvolvimento/video-1.md) |
-| Vídeo das correções | [`docs/situacao-3-validacao/video-2.md`](docs/situacao-3-validacao/video-2.md) |
-| Laudo de qualidade | [`docs/situacao-3-validacao/laudo-de-qualidade.md`](docs/situacao-3-validacao/laudo-de-qualidade.md) |
-| Manual de uso | [`docs/situacao-2-desenvolvimento/manual-de-uso.md`](docs/situacao-2-desenvolvimento/manual-de-uso.md) |
-| Arquitetura e decisões | [`docs/arquitetura.md`](docs/arquitetura.md) |
-
 ## Funcionalidades
 
 - Conta com login e logout; senha guardada só como hash.
@@ -34,51 +25,13 @@ Python 3.12 · Flask 3 · Flask-SQLAlchemy · Flask-Migrate · Flask-Login · Fl
 
 Pré-requisito: Python 3.12 ou superior (testado também com 3.13).
 
-```bash
-# 1. Ambiente virtual e dependências
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-# source .venv/bin/activate     # Linux / macOS
-pip install -r requirements-dev.txt
-
-# 2. Configuração (opcional em desenvolvimento)
-copy .env.example .env          # Windows  (cp no Linux/macOS)
-
-# 3. Banco de dados (cria instance/aceito.db com as migrações)
-flask --app run db upgrade
-
-# 4. (Opcional) Conta de demonstração com os dados da persona Juliana & Rafael
-flask --app run popular-exemplo
-#    e-mail: exemplo@aceito.app   senha: aceito2026
-
-# 5. Servidor de desenvolvimento
-flask --app run run
-```
-
-Acesse <http://127.0.0.1:5000>.
-
-## Testes
-
-```bash
-pytest                                        # 180 testes (unitários e de integração)
-pytest --cov=app/services --cov-report=term   # cobertura da camada de regras de negócio
-```
-
 Resultado atual: **180 testes passando**, cobertura de **98% em `app/services`** (mínimo exigido: 80%, RNF11). Relatórios em [`docs/situacao-2-desenvolvimento/testes/`](docs/situacao-2-desenvolvimento/testes/).
-
-## Publicação (Render + Neon/Supabase)
-
-1. Crie um banco PostgreSQL gratuito no [Neon](https://neon.tech) ou no [Supabase](https://supabase.com) e copie a *connection string* (`postgresql://...?sslmode=require`).
-2. No [Render](https://render.com), crie um **Blueprint** apontando para este repositório; o arquivo [`render.yaml`](render.yaml) já define o serviço.
-3. Informe a variável `DATABASE_URL` com a connection string do passo 1. `SECRET_KEY` é gerada pelo próprio Render.
-4. A cada deploy o Render executa `flask db upgrade` (migrações) e sobe o Gunicorn. O HTTPS é fornecido pelo Render.
 
 ### Credenciais e variáveis de ambiente
 
 As credenciais nunca ficam no código. A aplicação lê tudo de variáveis de ambiente ([`config.py`](config.py)):
 
 - **No computador:** num arquivo `.env` na raiz do projeto, criado a partir do modelo [`.env.example`](.env.example). O `.gitignore` impede que qualquer `.env` vá para o GitHub; só o modelo, sem valores, é versionado.
-- **No Render:** no painel do serviço (*Environment*). Uma variável definida no sistema tem prioridade sobre o `.env`.
 
 | Variável | Uso |
 |---|---|
