@@ -61,15 +61,13 @@
   letter-spacing: -.035em;
   color: var(--tinta);
 }
-/* A exclamação é o "sim": um traço de pena em ouro, inclinado, com uma pequena aliança no lugar do ponto.
-   Mesmo ouro das alianças da cena. */
+/* A exclamação é o "sim": mais fina, no azul da marca, levemente inclinada como um traço de caneta. */
 .acesso-exclamacao {
   display: inline-block;
-  width: .27em;
-  height: .92em;
-  margin-left: .04em;
-  vertical-align: -.03em;
-  overflow: visible;
+  margin-left: .02em;
+  color: #3f578a;
+  font-style: italic;
+  transform: translateY(-.02em);
 }
 .acesso-frase {
   margin: 18px 0 0 .3em;
