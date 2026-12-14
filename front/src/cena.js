@@ -28,9 +28,11 @@ const VERTEX = /* glsl */ `
 
   varying float vTom;
   varying float vAlfa;
-  varying float vAnel;        // 0 = aliança serenity, 1 = aliança quartzo-rosa, -1 = poeira
+  varying float vAnel;        // 0 = primeira aliança (ouro amarelo), 1 = segunda (ouro mais quente), -1 = poeira
 
   const float RAIO = 1.0;
+  const float ESPESSURA = .03;   // do lado de dentro ao de fora do aro
+  const float LARGURA = .095;    // metade da largura da aliança (como uma aliança de verdade, não um fio)
 
   mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
   mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
@@ -51,10 +53,22 @@ const VERTEX = /* glsl */ `
 
   void main() {
     vec3 destino;
+    float tomAnel = aSorte.w;
     if (aTipo > .5) {
-      vec3 tubo = vec3(cos(aSorte.y * 6.2831), sin(aSorte.y * 6.2831), 0.) * aDeslize.z;
-      destino = posicaoNaAlianca(aDeslize.x, aDeslize.y, vec3(tubo.x, tubo.y, 0.));
-      destino += .012 * vec3(sin(uTempo * .9 + aSorte.y * 40.), cos(uTempo * .7 + aSorte.y * 30.), 0.);
+      // Seção da aliança: uma faixa larga e fina (aDeslize.z = posição na espessura, de -1 a 1;
+      // acima de 1 em módulo, poeira solta em volta). A posição na largura sai de aSorte.y.
+      float solta = step(1., abs(aDeslize.z));
+      float u = fract(aSorte.y * 13.7) * 2. - 1.;
+      float largura = sign(u) * pow(abs(u), .75) * LARGURA * (1. + solta * 1.6);
+      float radial = aDeslize.z * ESPESSURA;
+      destino = posicaoNaAlianca(aDeslize.x, aDeslize.y, vec3(radial, largura, 0.));
+      destino += .006 * vec3(sin(uTempo * .9 + aSorte.y * 40.), cos(uTempo * .7 + aSorte.y * 30.), 0.);
+      // Luz de cima à esquerda: o lado iluminado do aro brilha, o outro fica em ouro velho;
+      // as bordas da faixa pegam mais luz, como o bisel de uma aliança.
+      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.);
+      float luz = .5 + .5 * cos(a - 2.2);
+      float bisel = smoothstep(.55, 1., abs(u));
+      tomAnel = clamp(mix(.95, .42, luz) - bisel * .2 + (aSorte.w - .5) * .2 + solta * .1, .3, 1.);
     } else {
       destino = aDeslize;
       destino += vec3(
@@ -79,9 +93,9 @@ const VERTEX = /* glsl */ `
     float profundidade = -mv.z;
     float brilho = .55 + .45 * sin(uTempo * (1.2 + aSorte.y * 2.) + aSorte.y * 60.);
     gl_PointSize = aSorte.x * uEscalaPx / profundidade;
-    vTom = aSorte.w;
+    vTom = tomAnel;
     vAnel = aTipo > .5 ? aDeslize.x : -1.;
-    vAlfa = (aTipo > .5 ? .85 : .32) * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
+    vAlfa = (aTipo > .5 ? .95 : .32) * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
   }
 `;
 
@@ -104,7 +118,7 @@ const FRAGMENT = /* glsl */ `
     float halo = smoothstep(.5, .1, d) * .45;
     vec3 cor = vTom < .55 ? mix(uCorPerola, uCorSerenity, vTom / .55)
                           : mix(uCorSerenity, uCorNoite, (vTom - .55) / .45);
-    // A segunda aliança é quartzo-rosa: as duas cores do casal, entrelaçadas.
+    // A segunda aliança usa a segunda paleta (ouro mais quente), para as duas se distinguirem.
     if (vAnel > .5) {
       cor = vTom < .55 ? mix(uCorPerola, uCorQuartzo, vTom / .55)
                        : mix(uCorQuartzo, uCorRosa, (vTom - .55) / .45);
@@ -134,9 +148,9 @@ function montarGeometria(total, fracaoAlianca) {
     const ehAlianca = i < naAlianca;
     tipo[i] = ehAlianca ? 1 : 0;
     if (ehAlianca) {
-      // 82% num fio fino; o resto forma um véu largo em volta, que dá volume ao aro
-      const espessura = Math.random() < 0.82 ? 0.028 : 0.13;
-      deslize.set([i % 2, Math.random() * Math.PI * 2, Math.abs(aleatorioNormal()) * espessura], i * 3);
+      // 92% formam a faixa da aliança; o resto é um brilho solto em volta (|z| > 1)
+      const z = Math.random() < 0.92 ? Math.random() * 2 - 1 : (1.2 + Math.random() * 1.8) * (Math.random() < .5 ? -1 : 1);
+      deslize.set([i % 2, Math.random() * Math.PI * 2, z], i * 3);
     } else {
       // poeira mais densa perto das alianças, rarefeita nas bordas
       const rr = 1.2 + Math.pow(Math.random(), 1.6) * 3.2, tt = Math.random() * Math.PI * 2;
@@ -175,9 +189,9 @@ function relogioDaSessao() {
 /** Cria a cena no canvas. Devolve null se o aparelho não tiver WebGL. */
 const MODOS = {
   // telas de entrar / criar conta: peça grande, poeira no ar
-  acesso: { aquarela: true, total: [14000, 7000], fracao: 0.74, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
+  acesso: { aquarela: true, total: [36000, 24000], fracao: 0.84, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
   // convite do painel: só as alianças, pequenas, quase sem poeira
-  convite: { coresDoTema: true, total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
+  convite: { total: [14000, 8000], fracao: 0.93, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
 };
 
 export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
@@ -202,21 +216,14 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     uEscalaPx: { value: 1 },
     uPonteiro: { value: { x: 0, y: 0 } },
     uDesloc: { value: { x: 0, y: 0, z: 0 } },
-    uCorPerola: { value: new Color("#ffffff") },
-    uCorSerenity: { value: new Color("#92a8d1") },
-    uCorNoite: { value: new Color("#3f578a") },
-    uCorQuartzo: { value: new Color("#efbcc0") },
-    uCorRosa: { value: new Color("#c07a8b") },
+    // Alianças de ouro: as duas em dourado, uma em ouro amarelo e a outra um tom mais quente,
+    // para se distinguirem. Do brilho (quase branco) ao ouro velho nas partes escuras.
+    uCorPerola: { value: new Color("#fff6e0") },
+    uCorSerenity: { value: new Color("#e3c274") },
+    uCorNoite: { value: new Color("#a5792b") },
+    uCorQuartzo: { value: new Color("#e8c27a") },
+    uCorRosa: { value: new Color("#a87436") },
   };
-  if (cfg.coresDoTema) {
-    // Convite do painel: as alianças usam as cores do tema do casal.
-    const css = getComputedStyle(document.documentElement);
-    const ler = (nome) => css.getPropertyValue(nome).trim();
-    if (ler("--serenity")) uniforms.uCorSerenity.value.set(ler("--serenity"));
-    if (ler("--azul")) uniforms.uCorNoite.value.set(ler("--azul"));
-    if (ler("--quartzo")) uniforms.uCorQuartzo.value.set(ler("--quartzo"));
-    if (ler("--rosa")) uniforms.uCorRosa.value.set(ler("--rosa")).lerp(new Color("#ffffff"), 0.25);
-  }
   const material = new ShaderMaterial({
     vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms,
     transparent: true, depthWrite: false, blending: NormalBlending, // fundo claro: somar cores estouraria para branco

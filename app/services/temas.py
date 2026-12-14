@@ -18,7 +18,7 @@ class Tema:
     suave: str          # hover, fundos de apoio
     decorativo: str     # cena, fios, gráfico (não é cor de texto)
     ceu: str            # fundo da página
-    casal: str          # brilho do convite e segunda aliança
+    casal: str          # brilho de fundo do convite
     casal_texto: str    # contagem regressiva, ícones do convite
     casal_fio: str      # fios do convite
 
