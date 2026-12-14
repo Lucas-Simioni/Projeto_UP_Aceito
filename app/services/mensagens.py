@@ -23,6 +23,7 @@ MENSAGENS = {
     "A03": "{n} parcelas vencem depois da data do casamento.",
     "A04": "A soma dos valores planejados ({valor}) é maior que o orçamento total ({orcamento}).",
     "A05": "Você tem {n} parcelas atrasadas.",
+    "A06": "O prazo para definir {categoria} venceu em {data}.",
     # Sucessos
     "S01": "Salvo com sucesso.",
     "S02": "Pagamento registrado.",

@@ -6,7 +6,7 @@
 <div class="cabecalho-pagina">
   <div>
     <h1>{{ 'Editar categoria' if categoria else 'Nova categoria' }}</h1>
-    <p>O valor planejado é quanto vocês pretendem gastar nesta categoria.</p>
+    <p>Quanto vocês pretendem gastar nesta categoria e até quando querem ter o fornecedor fechado.</p>
   </div>
 </div>
 <div class="cartao formulario">
@@ -14,6 +14,21 @@
     {{ form.csrf_token }}
     {{ m.campo(form.nome, autofocus=not categoria) }}
     {{ m.campo(form.valor_planejado, moeda=True, autofocus=categoria is not none) }}
+    {{ m.campo(form.definir_ate, opcional=True) }}
+    {# Cor da linha no orçamento: tons pastel. Sem vermelho, que fica só para atrasos. #}
+    <fieldset class="campo escolha-cor">
+      <legend>{{ form.cor.label.text }} <span class="opcional">(opcional)</span></legend>
+      <div class="amostras">
+        {% for valor, rotulo in form.cor.choices %}
+          {% set marcado = (form.cor.data or '') == valor %}
+          <label class="amostra" style="--amostra: {{ cores[valor][1] if valor else 'var(--folha)' }}; --amostra-marca: {{ cores[valor][2] if valor else 'var(--linho-forte)' }}">
+            <input type="radio" name="{{ form.cor.name }}" value="{{ valor }}"{% if marcado %} checked{% endif %}>
+            <span class="amostra-cor" aria-hidden="true"></span>
+            <span class="amostra-nome">{{ rotulo }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
     <div class="formulario-acoes">
       <button type="submit" class="botao botao-primario">{{ m.icone('check') }}Salvar</button>
       <a class="botao botao-texto" href="{{ url_for('categorias.lista') }}">Cancelar</a>

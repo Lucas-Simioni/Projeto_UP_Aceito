@@ -68,6 +68,31 @@
   </section>
   {% endif %}
 
+  <section class="cartao bloco-decisoes" aria-labelledby="titulo-decisoes">
+    <div class="cartao-cabecalho">
+      <h2 id="titulo-decisoes">Próximas decisões</h2>
+      <a href="{{ url_for('categorias.lista') }}">Ver orçamento</a>
+    </div>
+    {% if p.decisoes %}
+      <ol class="lista-decisoes">
+        {% for categoria, prazo in p.decisoes %}
+          <li class="decisao decisao-{{ prazo.situacao|tom_prazo }}">
+            <span class="data"><strong>{{ '%02d'|format(prazo.data.day) }}</strong><span>{{ (prazo.data|data_curta)[3:] }} {{ prazo.data.year }}</span></span>
+            <span class="info"><a href="{{ url_for('fornecedores.lista', categoria=categoria.id) }}" title="Ver fornecedores de {{ categoria.nome }}">{{ categoria.nome }}</a><span>{{ prazo.texto }}</span></span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="decisoes-vazio">
+        <p>Defina até quando quer fechar cada fornecedor: local, buffet, fotografia… O Aceito! avisa quando o prazo estiver chegando.</p>
+        <form method="post" action="{{ url_for('categorias.sugerir_prazos') }}">
+          {{ form_acao.csrf_token }}
+          <button type="submit" class="botao botao-secundario botao-pequeno">Sugerir prazos</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+
   <div class="grade grade-painel">
     <section class="cartao bloco-grafico" aria-labelledby="titulo-grafico">
       <div class="cartao-cabecalho">

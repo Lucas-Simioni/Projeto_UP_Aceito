@@ -8,6 +8,12 @@
     <p>Quanto vocês planejam gastar em cada categoria e quanto já foi contratado e pago.</p>
   </div>
   <div class="acoes">
+    {% if sem_prazo %}
+    <form method="post" action="{{ url_for('categorias.sugerir_prazos') }}">
+      {{ form_acao.csrf_token }}
+      <button type="submit" class="botao botao-secundario" title="Preenche prazos comuns no mercado a partir da data do casamento, só onde ainda não há prazo">Sugerir prazos</button>
+    </form>
+    {% endif %}
     <a class="botao botao-primario" href="{{ url_for('categorias.nova') }}">{{ m.icone('mais') }}Nova categoria</a>
   </div>
 </div>
@@ -59,18 +65,33 @@
           <th scope="col" class="num">Contratado</th>
           <th scope="col" class="num">Pago</th>
           <th scope="col">Uso do planejado</th>
+          <th scope="col">Definir até</th>
           <th scope="col"><span class="sr-only">Ações</span></th>
         </tr>
       </thead>
       <tbody>
         {% for r in resumos %}
-        <tr>
+        {% set cor = cores.get(r.categoria.cor) %}
+        <tr{% if cor %} class="linha-colorida" style="--linha-fundo: {{ cor[1] }}; --linha-marca: {{ cor[2] }}"{% endif %}>
           <td class="celula-titulo"><span class="principal">{{ r.nome }}</span>
             <span class="secundario">{{ r.categoria.fornecedores|length|plural('fornecedor', 'fornecedores', 'Nenhum fornecedor') }}{% if r.categoria.despesas %}, {{ r.categoria.despesas|length|plural('despesa', 'despesas') }}{% endif %}</span></td>
           <td class="num" data-rotulo="Planejado">{% if r.planejado %}{{ r.planejado|moeda }}{% else %}<span class="vazio-num" aria-label="Nada">—</span>{% endif %}</td>
           <td class="num" data-rotulo="Contratado">{% if r.contratado %}{{ r.contratado|moeda }}{% else %}<span class="vazio-num" aria-label="Nada">—</span>{% endif %}</td>
           <td class="num" data-rotulo="Pago">{% if r.pago %}{{ r.pago|moeda }}{% else %}<span class="vazio-num" aria-label="Nada">—</span>{% endif %}</td>
           <td data-rotulo="Uso">{{ m.progresso(r) }}</td>
+          {% set pz = prazos[r.categoria.id] %}
+          <td data-rotulo="Definir até" class="celula-prazo">
+            {% if pz %}
+              <span class="prazo prazo-{{ pz.situacao|tom_prazo }}">
+                <strong>{{ pz.data|data_br }}</strong>
+                <span>{{ pz.texto }}</span>
+              </span>
+            {% elif r.categoria.definida() %}
+              <span class="prazo prazo-ok"><span>Definida</span></span>
+            {% else %}
+              <a class="link-discreto" href="{{ url_for('categorias.editar', categoria_id=r.categoria.id) }}">Definir prazo</a>
+            {% endif %}
+          </td>
           <td data-rotulo="Ações">
             <div class="acoes-linha">
               <a class="botao-icone" href="{{ url_for('categorias.editar', categoria_id=r.categoria.id) }}" title="Editar" aria-label="Editar {{ r.nome }}">{{ m.icone('editar') }}</a>
@@ -86,7 +107,7 @@
           <td class="num" data-rotulo="Planejado">{{ totais.planejado|moeda }}</td>
           <td class="num" data-rotulo="Contratado">{{ totais.contratado|moeda }}</td>
           <td class="num" data-rotulo="Pago">{{ totais.pago|moeda }}</td>
-          <td colspan="2"></td>
+          <td colspan="3"></td>
         </tr>
       </tfoot>
     </table>

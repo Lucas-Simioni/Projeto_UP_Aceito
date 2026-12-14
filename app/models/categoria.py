@@ -20,6 +20,10 @@ class Categoria(db.Model):
     nome = db.Column(db.String(60), nullable=False)
     valor_planejado = db.Column(db.Numeric(12, 2), nullable=False, default=Decimal("0.00"),
                                 server_default="0")
+    # Tom pastel da linha no orçamento (chave de app.services.prazos.CORES); nulo = sem cor.
+    cor = db.Column(db.String(12), nullable=True)
+    # Data limite para definir (contratar) esta categoria; nulo = sem prazo.
+    definir_ate = db.Column(db.Date, nullable=True)
 
     casamento = db.relationship("Casamento", back_populates="categorias")
     fornecedores = db.relationship("Fornecedor", back_populates="categoria", passive_deletes="all")
@@ -38,6 +42,10 @@ class Categoria(db.Model):
 
     def percentual(self) -> int | None:
         return orcamento.percentual_utilizado(self.total_contratado(), self.valor_planejado)
+
+    def definida(self) -> bool:
+        """A categoria está definida quando já tem alguma despesa (fornecedor contratado)."""
+        return bool(self.despesas)
 
     def em_uso(self) -> bool:
         """RN14: categoria com fornecedores ou despesas não pode ser excluída."""

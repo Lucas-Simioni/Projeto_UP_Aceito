@@ -7,7 +7,8 @@ from app.models import Convidado, Parcela
 from app.extensions import db
 from app.services import categorias as servico_categorias
 from app.services import convidados as servico_convidados
-from app.services import orcamento, parcelamento
+from app.services import orcamento, parcelamento, prazos
+from app.services.mensagens import mensagem
 from app.services.dinheiro import somar
 
 QTD_PROXIMAS_PARCELAS = 5
@@ -24,6 +25,7 @@ class Painel:
     alertas: list[orcamento.Alerta]
     categorias: list[servico_categorias.ResumoCategoria]
     proximas_parcelas: list[Parcela]
+    decisoes: list
     total_parcelas_abertas: int
     convidados: servico_convidados.ResumoConvidados
     custo_por_convidado: Decimal | None
@@ -67,6 +69,17 @@ def montar_painel(casamento, hoje: date) -> Painel:
         qtd_apos_casamento=len(apos_casamento),
     )
 
+    # Prazos de definição vencidos são atraso: alerta vermelho logo depois das parcelas atrasadas.
+    decisoes = servico_categorias.proximas_decisoes(categorias, hoje)
+    vencidos = [
+        orcamento.Alerta("A06", mensagem("A06", categoria=c.nome, data=pz.data.strftime("%d/%m/%Y")),
+                         orcamento.Tom.CRITICO, "categorias.lista")
+        for c, pz in servico_categorias.proximas_decisoes(categorias, hoje, limite=99)
+        if pz.situacao == prazos.SituacaoPrazo.ATRASADA
+    ]
+    gravidade = {orcamento.Tom.CRITICO: 0, orcamento.Tom.ESTOURO: 1, orcamento.Tom.ATENCAO: 2}
+    alertas = sorted(alertas + vencidos, key=lambda a: gravidade.get(a.tom, 3))  # atrasos primeiro
+
     return Painel(
         dias_restantes=casamento.dias_restantes(hoje),
         orcamento_total=casamento.orcamento_total,
@@ -77,6 +90,7 @@ def montar_painel(casamento, hoje: date) -> Painel:
         alertas=alertas,
         categorias=resumos,
         proximas_parcelas=abertas[:QTD_PROXIMAS_PARCELAS],
+        decisoes=decisoes,
         total_parcelas_abertas=len(abertas),
         convidados=resumo_convidados,
         custo_por_convidado=servico_convidados.custo_por_convidado(
