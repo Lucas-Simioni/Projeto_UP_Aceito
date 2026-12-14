@@ -127,4 +127,4 @@ def test_telas_de_acesso_tem_link_esqueci_e_mostrar_senha(client):
     html = client.get("/entrar").get_data(as_text=True)
     assert 'href="/esqueci-a-senha"' in html
     assert "data-mostrar-senha" in html and "Manter conectado neste aparelho" in html
-    assert 'name="referrer" content="no-referrer"' in html
+    assert 'name="referrer" content="same-origin"' in html
