@@ -4308,7 +4308,9 @@ void main() {
     float aro = abs(length(cruza - vec2(uCentroX, 0.)) - 1.);
     float atras = (1. - smoothstep(.04, .09, aro)) * smoothstep(-.03, -.1, vLocal.z) * step(0., t) * step(t, 1.);
     // desenha-se da esquerda para a direita; as pontas somem suavemente nas bordas da tela
-    float feito = smoothstep(uProgresso * 1.08 - .04, uProgresso * 1.08 - .1, vUv.x);
+    // a ponta que se desenha anda pela parte vis\xEDvel do fio (x de -4,5 a 4,5), n\xE3o pelo comprimento todo
+    float limite = mix(-4.5, 4.8, uProgresso);
+    float feito = uProgresso >= 1. ? 1. : smoothstep(limite, limite - .5, vLocal.x);
     if (feito < .01) discard;
     // metal: luz de cima \xE0 esquerda, brilho que corre devagar ao longo do fio
     float luz = clamp(dot(vNormal, normalize(vec3(-.4, .7, .6))), 0., 1.);
@@ -4318,7 +4320,7 @@ void main() {
     cor = mix(cor, brilho, pow(luz, 6.) * .7 + corrida);
     gl_FragColor = vec4(cor, mix(1., .12, atras));
   }
-`;function Ym(i){let t=[];for(let e=0;e<=60;e++){let n=-4.6+9.2*e/60,s=-.22+.42*Math.sin(1.05*n+.9)-.05*n,r=.42*Math.tanh(-(n-i)*2.2)-.08;t.push(new U(n,s,r))}return new Ei(t)}function sh({centroX:i=-.52,escala:t=1}={}){let e={uProgresso:{value:1},uTempo:{value:0},uCamera:{value:new U},uCentroX:{value:i}},n=new Ae({uniforms:e,vertexShader:Xm,fragmentShader:qm,depthWrite:!0,transparent:!0}),s=new Ne(new ss(Ym(i),400,.0055/t,8,!1),n);return s.scale.setScalar(t),s.frustumCulled=!1,s.renderOrder=-1,{fio:s,uniforms:e}}var rh="aceito:cena:inicio",Zm=`
+`;function Ym(i){let t=[];for(let e=0;e<=160;e++){let n=-13+26*e/160,s=-.22+.42*Math.sin(1.05*n+.9)-.05*n,r=.42*Math.tanh(-(n-i)*2.2)-.08;t.push(new U(n,s,r))}return new Ei(t)}function sh({centroX:i=-.52,escala:t=1}={}){let e={uProgresso:{value:1},uTempo:{value:0},uCamera:{value:new U},uCentroX:{value:i}},n=new Ae({uniforms:e,vertexShader:Xm,fragmentShader:qm,depthWrite:!0,transparent:!0}),s=new Ne(new ss(Ym(i),1100,.0055/t,8,!1),n);return s.scale.setScalar(t),s.frustumCulled=!1,s.renderOrder=-1,{fio:s,uniforms:e}}var rh="aceito:cena:inicio",Zm=`
   uniform float uTempo;
   uniform float uProgresso;
   uniform float uEscalaPx;
@@ -4348,10 +4350,11 @@ void main() {
   vec3 posicaoNaAlianca(float qual, float angulo, vec3 tubo) {
     // As duas alian\xE7as ficam em planos perpendiculares e passam uma por dentro da outra.
     float sentido = qual < .5 ? 1. : -1.;
-    float a = angulo + uTempo * .07 * sentido * (1. - uModo);
+    // as part\xEDculas correm devagar ao longo do aro (no solit\xE1rio tamb\xE9m: o ouro "escorre" pelo anel)
+    float a = angulo + uTempo * .07 * sentido;
     vec3 p = vec3(cos(a) * (RAIO + tubo.x), sin(a) * (RAIO + tubo.x), tubo.y);
     if (uModo > .5) {
-      // solit\xE1rio: um anel s\xF3, no centro, parado (a luz \xE9 que corre); o aro afina perto da pedra
+      // solit\xE1rio: um anel s\xF3, no centro
       return p;
     }
     if (qual < .5) {
@@ -4381,7 +4384,7 @@ void main() {
       destino += .006 * vec3(sin(uTempo * .9 + aSorte.y * 40.), cos(uTempo * .7 + aSorte.y * 30.), 0.);
       // Luz de cima \xE0 esquerda: o lado iluminado do aro brilha, o outro fica em ouro velho;
       // as bordas da faixa pegam mais luz, como o bisel de uma alian\xE7a.
-      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.) * (1. - uModo);
+      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.);
       // no solit\xE1rio a luz corre devagar pelo aro, como quem gira o anel na m\xE3o
       float luz = .5 + .5 * cos(a - 2.2 + uModo * uTempo * .25);
       float bisel = smoothstep(.55, 1., abs(u));
@@ -4469,4 +4472,4 @@ void main() {
     gl_FragColor = vec4(cor, alfa);
   }
 `;var jo={culeta:1.05,cintura:1.33,mesa:1.48,raio:.31,raioMesa:.18};function $m(){let i=jo,t=Math.random(),e=Math.random()*Math.PI*2,n=(s,r,a=e)=>[s*Math.cos(a),r,s*Math.sin(a)];if(t<.32){let s=Math.random();if(s<.45){let r=Math.floor(Math.random()*16)*Math.PI/8,a=Math.random();return[n(i.raio*a,i.culeta+(i.cintura-i.culeta)*a,r),Math.random()*.22]}if(s<.75){let r=Math.floor(Math.random()*8),a=Math.random(),o=r*Math.PI/4+Math.PI/8*(1-a);return[n(i.raioMesa+(i.raio-i.raioMesa)*a,i.mesa-(i.mesa-i.cintura)*a,o),Math.random()*.22]}return s<.9?[n(i.raio,i.cintura),Math.random()*.2]:[n(i.raioMesa,i.mesa),Math.random()*.2]}if(t<.62){let s=Math.sqrt(Math.random());return[n(i.raio*s,i.culeta+(i.cintura-i.culeta)*s),.45+Math.random()*.4]}if(t<.86){let s=Math.random();return[n(i.raio-(i.raio-i.raioMesa)*s,i.cintura+(i.mesa-i.cintura)*s),.6+Math.random()*.4]}return[n(i.raioMesa*Math.sqrt(Math.random()),i.mesa),.75+Math.random()*.25]}function Km(){let i=Math.floor(Math.random()*4),t=Math.PI/4+i*Math.PI/2,e=Math.random(),n=.05+(jo.raio+.006-.05)*Math.pow(e,.6),s=1.02+(jo.cintura+.03-1.02)*e,r=()=>(Math.random()-.5)*.009;return[n*Math.cos(t)+r(),s+r(),n*Math.sin(t)+r()]}function Qm(i,t,e=!1){let n=Math.floor(i*t),s=e?Math.floor(i*.2):0,r=e?Math.floor(i*.012):0,a=new Float32Array(i*3),o=new Float32Array(i*3),c=new Float32Array(i*4),l=new Float32Array(i);for(let d=0;d<i;d++){let u=3+Math.random()*3.5,f=Math.random()*Math.PI*2,_=Math.acos(2*Math.random()-1);if(a.set([u*Math.sin(_)*Math.cos(f)*1.4,u*Math.cos(_)*.8,u*Math.sin(_)*Math.sin(f)-1],d*3),d<s+r){let p=d<s,M;if(p){let[E,b]=$m();o.set(E,d*3),M=b}else o.set(Km(),d*3),M=Math.random();l[d]=p?2:3,c.set([p?1.1+Math.random()*.7:1.2+Math.random()*.5,Math.random(),Math.random(),M],d*4);continue}let y=d<s+r+n;if(l[d]=y?1:0,y){let p=Math.random()<.92?Math.random()*2-1:(1.2+Math.random()*1.8)*(Math.random()<.5?-1:1);o.set([e?0:d%2,Math.random()*Math.PI*2,p],d*3)}else{let p=1.2+Math.pow(Math.random(),1.6)*3.2,M=Math.random()*Math.PI*2;o.set([Math.cos(M)*p*1.3,(Math.random()-.5)*(1.2+p*.7),Math.sin(M)*p*.8-.6],d*3)}let m=Math.random()<(y?.04:.025);c.set([(y?2:2.2)*(m?2.4:.5+Math.random()*.8),Math.random(),Math.random(),y?.35+Math.pow(Math.random(),.8)*.65:Math.pow(Math.random(),1.8)*.75],d*4)}let h=new Ze;return h.setAttribute("position",new Te(new Float32Array(i*3),3)),h.setAttribute("aInicio",new Te(a,3)),h.setAttribute("aDeslize",new Te(o,3)),h.setAttribute("aSorte",new Te(c,4)),h.setAttribute("aTipo",new Te(l,1)),h}function jm(){try{let i=Number(sessionStorage.getItem(rh));return i||(i=Date.now(),sessionStorage.setItem(rh,String(i))),()=>(Date.now()-i)/1e3}catch{let i=performance.now();return()=>(performance.now()-i)/1e3}}var ah="aceito:cena:variante",oh="aceito:cena:ultima-variante";function zx(){try{let i=sessionStorage.getItem(ah);return i||(i=localStorage.getItem(oh)==="aliancas"?"solitario":"aliancas",sessionStorage.setItem(ah,i),localStorage.setItem(oh,i)),i}catch{return"aliancas"}}var tg={acesso:{aquarela:!0,fio:!0,total:[36e3,24e3],fracao:.84,distancia:5.6,desloc:[{x:.05,y:.42,z:0},{x:0,y:.85,z:0}]},convite:{total:[14e3,8e3],fracao:.93,distancia:4.3,desloc:[{x:0,y:0,z:0},{x:0,y:0,z:0}]}};function kx(i,{movimentoReduzido:t,modo:e="acesso",variante:n="aliancas"}){let s=tg[e],r=n==="solitario",a;try{a=new Ma({canvas:i,antialias:!1,alpha:!0,powerPreference:"low-power"})}catch{return null}a.setClearColor(0,0);let o=window.matchMedia("(max-width: 900px)").matches,c=s.total[o?1:0],l=new Qn,h=new Ce(34,1,.1,50);h.position.set(0,0,s.distancia);let d={uTempo:{value:0},uProgresso:{value:1},uEscalaPx:{value:1},uPonteiro:{value:{x:0,y:0}},uDesloc:{value:{x:0,y:0,z:0}},uModo:{value:r?1:0},uEscala:{value:r?.8:1},uMouse:{value:{x:9,y:9}},uCorPerola:{value:new Bt("#fff6e0")},uCorSerenity:{value:new Bt("#e3c274")},uCorNoite:{value:new Bt("#a5792b")},uCorQuartzo:{value:new Bt("#e8c27a")},uCorRosa:{value:new Bt("#a87436")}},u=new Ae({vertexShader:Zm,fragmentShader:Jm,uniforms:d,transparent:!0,depthWrite:!1,blending:Vn}),f=new Qi(Qm(c,r?.6:s.fracao,r),u),_=s.aquarela?ih(o):null;_&&(a.autoClear=!1);let y=s.fio?sh({centroX:r?0:-.52,escala:r?.8:1}):null;y&&l.add(y.fio),f.frustumCulled=!1,l.add(f);function m(){let{clientWidth:N,clientHeight:P}=i;if(!N||!P)return;let D=Math.min(window.devicePixelRatio||1,1.75);a.setPixelRatio(D),a.setSize(N,P,!1),h.aspect=N/P,h.position.z=s.distancia*Math.max(1,1.25/h.aspect),h.updateProjectionMatrix();let z=s.desloc[o?1:0];d.uDesloc.value=r?{x:z.x,y:z.y-(o?.3:.12),z:0}:z,d.uEscalaPx.value=Math.max(P,420)*D*.012,_&&_.uniforms.uRes.value.set(N*D,P*D)}m(),new ResizeObserver(m).observe(i);let p=jm(),M={x:0,y:0};t||window.addEventListener("pointermove",N=>{M.x=N.clientX/window.innerWidth*2-1,M.y=N.clientY/window.innerHeight*2-1;let P=i.getBoundingClientRect();d.uMouse.value={x:(N.clientX-P.left)/P.width*2-1,y:1-(N.clientY-P.top)/P.height*2}},{passive:!0});function E(){let N=d.uPonteiro.value;N.x+=(M.x-N.x)*.035,N.y+=(M.y-N.y)*.035,d.uTempo.value=p(),b()}function b(){if(y){let N=d.uTempo.value,P=d.uPonteiro.value,D=d.uDesloc.value,z=d.uProgresso.value;y.fio.rotation.set(.42-P.y*.16,-.42+P.x*.22+Math.sin(N*.05)*.06,0,"YXZ"),y.fio.position.set(D.x*z,D.y*z,D.z*z),y.uniforms.uProgresso.value=z,y.uniforms.uTempo.value=N,y.fio.updateMatrixWorld(),y.uniforms.uCamera.value.copy(h.position),y.fio.worldToLocal(y.uniforms.uCamera.value)}_&&(_.uniforms.uTempo.value=d.uTempo.value,a.clear(),a.render(_.cena,_.camera)),a.render(l,h)}let w=!1;function A(){!w&&!t&&(w=!0,a.setAnimationLoop(E))}function g(){w=!1,a.setAnimationLoop(null)}let S=!0;return document.addEventListener("visibilitychange",()=>document.hidden?g():S&&A()),new IntersectionObserver(([N])=>{S=N.isIntersecting,S&&!document.hidden?A():g()}).observe(i),t?(d.uTempo.value=12,b()):A(),{uniforms:d,desenhar:E}}export{zx as a,kx as b};
-/*! For license information please see chunk-3KS7HMEH.js.LEGAL.txt */
+/*! For license information please see chunk-RK7DSN2F.js.LEGAL.txt */

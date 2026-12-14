@@ -39,7 +39,9 @@ const FRAG = /* glsl */ `
     float aro = abs(length(cruza - vec2(uCentroX, 0.)) - 1.);
     float atras = (1. - smoothstep(.04, .09, aro)) * smoothstep(-.03, -.1, vLocal.z) * step(0., t) * step(t, 1.);
     // desenha-se da esquerda para a direita; as pontas somem suavemente nas bordas da tela
-    float feito = smoothstep(uProgresso * 1.08 - .04, uProgresso * 1.08 - .1, vUv.x);
+    // a ponta que se desenha anda pela parte visível do fio (x de -4,5 a 4,5), não pelo comprimento todo
+    float limite = mix(-4.5, 4.8, uProgresso);
+    float feito = uProgresso >= 1. ? 1. : smoothstep(limite, limite - .5, vLocal.x);
     if (feito < .01) discard;
     // metal: luz de cima à esquerda, brilho que corre devagar ao longo do fio
     float luz = clamp(dot(vNormal, normalize(vec3(-.4, .7, .6))), 0., 1.);
@@ -54,8 +56,10 @@ const FRAG = /* glsl */ `
 /** Curva em coordenadas da peça (o anel atravessado está centrado em x = centroX, raio 1, no plano XY). */
 function curva(centroX) {
   const pontos = [];
-  for (let i = 0; i <= 60; i++) {
-    const x = -4.6 + (9.2 * i) / 60;
+  // Bem mais longo que a tela: com a peça inclinada pelo mouse, ou em telas largas, as pontas
+  // nunca aparecem (antes, de -4,6 a 4,6, a ponta surgia dentro do quadro).
+  for (let i = 0; i <= 160; i++) {
+    const x = -13 + (26 * i) / 160;
     const y = -0.22 + 0.42 * Math.sin(1.05 * x + 0.9) - 0.05 * x;
     // frente (z > 0) à esquerda do centro da aliança 1, atrás (z < 0) à direita
     const z = 0.42 * Math.tanh(-(x - centroX) * 2.2) - 0.08;
@@ -67,7 +71,7 @@ function curva(centroX) {
 export function criarFio({ centroX = -0.52, escala = 1 } = {}) {
   const uniforms = { uProgresso: { value: 1 }, uTempo: { value: 0 }, uCamera: { value: new Vector3() }, uCentroX: { value: centroX } };
   const material = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, depthWrite: true, transparent: true });
-  const fio = new Mesh(new TubeGeometry(curva(centroX), 400, 0.0055 / escala, 8, false), material);
+  const fio = new Mesh(new TubeGeometry(curva(centroX), 1100, 0.0055 / escala, 8, false), material);
   fio.scale.setScalar(escala);
   fio.frustumCulled = false;
   fio.renderOrder = -1; // antes das partículas, para gravar a profundidade
