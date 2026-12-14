@@ -47,7 +47,7 @@
         </div>
       </div>
       {% if item.cabe_no_planejado is not none %}
-        <div>{% if item.cabe_no_planejado %}<span class="selo selo-ok">Cabe no planejado</span>{% else %}<span class="selo selo-critico">Acima do planejado</span>{% endif %}</div>
+        <div>{% if item.cabe_no_planejado %}<span class="selo selo-ok">Cabe no planejado</span>{% else %}<span class="selo selo-estouro">Acima do planejado</span>{% endif %}</div>
       {% endif %}
       {% if f.observacoes %}<p class="observacoes">{{ f.observacoes }}</p>{% endif %}
       <div class="oferta-rodape">

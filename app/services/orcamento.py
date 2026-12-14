@@ -25,6 +25,7 @@ class SituacaoCategoria:
     DENTRO = "Dentro do planejado"
     ATENCAO = "Atenção"
     ACIMA = "Acima do planejado"
+    A_DEFINIR = "Orçamento ainda a definir"
 
 
 # --------------------------------------------------------------------------- validações
@@ -74,10 +75,11 @@ def validar_fornecedor_para_despesa(status_fornecedor: str, categoria_fornecedor
 
 
 def situacao_categoria(contratado, planejado) -> str:
-    """RN05: < 90% Dentro; 90%–100% Atenção; > 100% Acima. Planejado zero com gasto = Acima."""
+    """RN05: < 90% Dentro; 90%–100% Atenção; > 100% Acima. Planejado zero com gasto = Acima;
+    planejado zero sem gasto = orçamento ainda a definir."""
     contratado, planejado = quantizar(contratado), quantizar(planejado)
     if planejado == 0:
-        return SituacaoCategoria.ACIMA if contratado > 0 else SituacaoCategoria.DENTRO
+        return SituacaoCategoria.ACIMA if contratado > 0 else SituacaoCategoria.A_DEFINIR
     proporcao = contratado / planejado
     if proporcao > 1:
         return SituacaoCategoria.ACIMA
@@ -119,7 +121,8 @@ def saldo(orcamento_total, total_contratado) -> Decimal:
 
 
 class Tom:
-    CRITICO = "critico"
+    CRITICO = "critico"   # vermelho: só o que está atrasado
+    ESTOURO = "estouro"   # laranja queimado: passou do planejado ou do orçamento
     ATENCAO = "atencao"
 
 
@@ -142,7 +145,7 @@ def montar_alertas(*, orcamento_total, total_contratado, soma_planejado,
 
     estouro = alerta_orcamento(total_contratado, orcamento_total)
     if estouro is not None:
-        alertas.append(Alerta("A02", mensagem("A02", valor=formatar_moeda(estouro)), Tom.CRITICO,
+        alertas.append(Alerta("A02", mensagem("A02", valor=formatar_moeda(estouro)), Tom.ESTOURO,
                               "categorias.lista"))
 
     if qtd_atrasadas:
@@ -152,7 +155,7 @@ def montar_alertas(*, orcamento_total, total_contratado, soma_planejado,
         if situacao_categoria(contratado, planejado) == SituacaoCategoria.ACIMA:
             valor = excedente(contratado, planejado) or ZERO
             alertas.append(Alerta("A01", mensagem("A01", categoria=nome, valor=formatar_moeda(valor)),
-                                  Tom.ATENCAO, "categorias.lista"))
+                                  Tom.ESTOURO, "categorias.lista"))
 
     if qtd_apos_casamento:
         alertas.append(Alerta("A03", mensagem("A03", n=qtd_apos_casamento), Tom.ATENCAO, "parcelas.lista"))

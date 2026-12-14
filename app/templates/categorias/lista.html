@@ -40,7 +40,7 @@
 {% if orcamento_excedente is not none or planejado_excedente is not none %}
 <div class="alertas">
   {% if orcamento_excedente is not none %}
-    <div class="alerta alerta-critico">{{ m.icone('alerta') }}<span class="alerta-texto">{{ mensagem('A02', valor=orcamento_excedente|moeda) }}</span></div>
+    <div class="alerta alerta-estouro">{{ m.icone('alerta') }}<span class="alerta-texto">{{ mensagem('A02', valor=orcamento_excedente|moeda) }}</span></div>
   {% endif %}
   {% if planejado_excedente is not none %}
     <div class="alerta alerta-atencao">{{ m.icone('alerta') }}<span class="alerta-texto">{{ mensagem('A04', valor=totais.planejado|moeda, orcamento=casamento.orcamento_total|moeda) }}</span></div>
@@ -66,10 +66,10 @@
         {% for r in resumos %}
         <tr>
           <td class="celula-titulo"><span class="principal">{{ r.nome }}</span>
-            <span class="secundario">{{ r.categoria.fornecedores|length }} fornecedor(es) · {{ r.categoria.despesas|length }} despesa(s)</span></td>
-          <td class="num" data-rotulo="Planejado">{{ r.planejado|moeda }}</td>
-          <td class="num" data-rotulo="Contratado">{{ r.contratado|moeda }}</td>
-          <td class="num" data-rotulo="Pago">{{ r.pago|moeda }}</td>
+            <span class="secundario">{{ r.categoria.fornecedores|length|plural('fornecedor', 'fornecedores', 'Nenhum fornecedor') }}{% if r.categoria.despesas %}, {{ r.categoria.despesas|length|plural('despesa', 'despesas') }}{% endif %}</span></td>
+          <td class="num" data-rotulo="Planejado">{% if r.planejado %}{{ r.planejado|moeda }}{% else %}<span class="vazio-num" aria-label="Nada">—</span>{% endif %}</td>
+          <td class="num" data-rotulo="Contratado">{% if r.contratado %}{{ r.contratado|moeda }}{% else %}<span class="vazio-num" aria-label="Nada">—</span>{% endif %}</td>
+          <td class="num" data-rotulo="Pago">{% if r.pago %}{{ r.pago|moeda }}{% else %}<span class="vazio-num" aria-label="Nada">—</span>{% endif %}</td>
           <td data-rotulo="Uso">{{ m.progresso(r) }}</td>
           <td data-rotulo="Ações">
             <div class="acoes-linha">
@@ -96,5 +96,5 @@
                url_for('categorias.nova'), 'Nova categoria') }}
   {% endif %}
 </div>
-<p class="nota">Situação: abaixo de 90% do planejado = dentro do planejado; de 90% a 100% = atenção; acima de 100% = acima do planejado.</p>
+<p class="nota">Até 90% do planejado a categoria está dentro do planejado; de 90% a 100%, em atenção; acima disso, passou do planejado.</p>
 {% endblock %}

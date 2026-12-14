@@ -25,7 +25,7 @@ def test_tu06_situacao_da_categoria(contratado, esperado):
 def test_tu07_planejado_zero_com_despesa():
     """TU07 / RN05: planejado zero com despesa fica Acima do planejado."""
     assert orcamento.situacao_categoria(Decimal("10"), Decimal("0")) == SituacaoCategoria.ACIMA
-    assert orcamento.situacao_categoria(Decimal("0"), Decimal("0")) == SituacaoCategoria.DENTRO
+    assert orcamento.situacao_categoria(Decimal("0"), Decimal("0")) == SituacaoCategoria.A_DEFINIR
 
 
 def test_tu08_alerta_de_orcamento_estourado():

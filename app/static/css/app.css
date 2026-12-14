@@ -37,6 +37,11 @@
   --borda-campo: #7186b0;
   --trilho: #e3e9f3;
 
+  /* fio dourado (champanhe): só em fios, molduras e respingos. Nunca em texto. */
+  --ouro: #c4a46a;
+  --ouro-fio: #dcc8a0;
+  --ouro-texto: #8f6d3a;        /* quando precisar escrever em dourado · 4,7:1 no branco */
+
   /* situações */
   --ok: #2e7a55;
   --ok-texto: #276848;
@@ -46,6 +51,11 @@
   --atencao-texto: #7a4a00;
   --atencao-fundo: #fbf0dc;
   --atencao-fio: #ecd4a6;
+  /* estouro de orçamento: laranja queimado (o vermelho fica só para o que está atrasado) */
+  --estouro: #c2551f;
+  --estouro-texto: #8a3a12;
+  --estouro-fundo: #fcede3;
+  --estouro-fio: #f1c9ae;
   --critico: #b3261e;
   --critico-texto: #a3221b;
   --critico-fundo: #fbeae8;
@@ -54,9 +64,9 @@
   --pendente: #5f6c87;
 
   /* forma */
-  --raio-folha: 14px;
-  --raio-controle: 10px;
-  --sombra-folha: 0 1px 2px rgba(30, 42, 68, .04), 0 8px 24px -12px rgba(30, 42, 68, .10);
+  --raio-folha: 6px;           /* folhas de papel, não cartões de aplicativo */
+  --raio-controle: 8px;
+  --sombra-folha: 0 1px 0 rgba(30, 42, 68, .05), 0 3px 12px -8px rgba(30, 42, 68, .16);  /* folha pousada no papel */
   --sombra-flutuante: 0 24px 56px rgba(30, 42, 68, .20), 0 2px 6px rgba(30, 42, 68, .08);
 
   /* tipo */
@@ -84,7 +94,9 @@ body {
   font-size: 15.5px;
   line-height: 1.55;
   color: var(--tinta);
-  background: var(--ceu);
+  /* Papel com damasco em alto-relevo (front/texturas/damasco.py): luz e sombra muito leves. */
+  background: var(--ceu) url("../img/papel-damasco.svg") repeat;
+  background-size: 200px 280px;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
@@ -94,7 +106,11 @@ h1 {
   font-family: var(--fonte-titulo); font-variation-settings: var(--titulo-corte); font-weight: var(--titulo-peso);
   font-size: 2.1rem; line-height: 1.12; letter-spacing: -.005em;
 }
-h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -.005em; }
+/* Títulos de seção também em Bodoni: a página se lê como papelaria, não como painel de sistema. */
+h2 {
+  font-family: var(--fonte-titulo); font-variation-settings: var(--titulo-corte); font-weight: var(--titulo-peso);
+  font-size: 1.32rem; line-height: 1.2; letter-spacing: -.005em;
+}
 h3 { font-size: 1rem; font-weight: 600; }
 p { margin: 0; }
 a { color: var(--azul); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -167,6 +183,8 @@ strong { font-weight: 600; }
 }
 .menu a[aria-current="page"] .icone { color: var(--azul); }
 .menu .icone { width: 17px; height: 17px; }
+/* No topo, só palavras: ícone ao lado de cada item é cara de painel genérico. */
+@media (min-width: 1101px) { .menu .icone { display: none; } }
 .menu-separador { width: 1px; height: 22px; background: var(--linho); margin: 0 8px; }
 .menu form { margin: 0; }
 
@@ -313,36 +331,33 @@ main { padding: 32px 0 72px; }
 }
 
 /* ---------------------------------------------------------------- 6. painel: o convite
-   O único lugar em quartzo-rosa: é o casamento, não a planilha. Fio duplo de convite impresso
-   e, à direita, as duas alianças da tela de entrada. */
+   O único lugar com quartzo-rosa e dourado juntos: é o casamento, não a planilha.
+   Moldura dupla de fio dourado, como convite impresso; aquarela no canto (img/aquarela-convite.svg)
+   e as duas alianças por cima. */
 
 .convite {
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 42%); align-items: center; gap: 12px 32px;
-  margin-bottom: 20px; padding: 34px 38px;
-  background:
-    radial-gradient(ellipse 38% 70% at 80% 50%, var(--quartzo-suave), rgba(252, 239, 239, 0) 70%),
-    radial-gradient(ellipse 30% 60% at 70% 40%, var(--serenity-suave), rgba(238, 242, 249, 0) 70%),
-    var(--folha);
-  border: 1px solid var(--rosa-fio); border-radius: var(--raio-folha);
-  box-shadow: inset 0 0 0 6px var(--folha), inset 0 0 0 7px var(--rosa-fio), var(--sombra-folha);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 40%); align-items: center; gap: 12px 32px;
+  margin-bottom: 24px; padding: 44px 48px 40px;
+  background: var(--folha) url("../img/aquarela-convite.svg") right bottom / 70% auto no-repeat;
+  border: 1px solid var(--ouro-fio); border-radius: 3px;
+  box-shadow: inset 0 0 0 7px var(--folha), inset 0 0 0 8px var(--ouro), var(--sombra-folha);
 }
 .convite-casal { grid-column: 1; }
-.convite h1 { font-size: 2.6rem; }
+.convite h1 { font-size: 3rem; line-height: 1.05; }
 .convite-data {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 10px;
-  color: var(--tinta-suave); font-size: 1rem;
+  margin: 18px 0 0; font-family: var(--fonte-titulo); font-variation-settings: "opsz" 18; font-weight: 500;
+  font-size: 1.55rem; line-height: 1.25; color: var(--tinta);
 }
-.convite-data > span { display: inline-flex; align-items: center; gap: 7px; }
-.convite-data .icone { color: var(--rosa); }
+.convite-local { margin: 6px 0 0; font-size: 1.02rem; color: var(--tinta-suave); letter-spacing: .01em; }
 
 .convite-cena { position: absolute; inset: 0 0 0 auto; width: 46%; z-index: -1; pointer-events: none; }
 .convite-cena canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
 .convite-cena.pronta canvas { opacity: 1; }
 
 .contagem {
-  grid-column: 1; display: flex; align-items: baseline; gap: 12px; margin-top: 22px; padding-top: 20px;
-  border-top: 1px solid var(--rosa-fio); color: var(--tinta-suave); max-width: 30em;
+  grid-column: 1; display: flex; align-items: baseline; gap: 12px; margin-top: 26px; padding-top: 22px;
+  border-top: 1px solid var(--ouro-fio); color: var(--tinta-suave); max-width: 30em;
 }
 .contagem-antes, .contagem-texto { font-size: 1rem; line-height: 1.3; }
 .contagem-numero {
@@ -354,9 +369,10 @@ main { padding: 32px 0 72px; }
 .contagem-sem-numero { align-items: center; }
 
 @media (max-width: 760px) {
-  .convite { grid-template-columns: minmax(0, 1fr); padding: 26px 22px; }
-  .convite-cena { width: 62%; opacity: .4; inset: -14% -20% auto auto; height: 62%; }
-  .convite h1 { font-size: 2rem; }
+  .convite { grid-template-columns: minmax(0, 1fr); padding: 34px 26px 30px; background-size: 130% auto; }
+  .convite-cena { width: 62%; opacity: .45; inset: -14% -20% auto auto; height: 62%; }
+  .convite h1 { font-size: 2.2rem; }
+  .convite-data { font-size: 1.25rem; }
   .contagem-numero { font-size: 3.1rem; }
 }
 
@@ -391,8 +407,21 @@ main { padding: 32px 0 72px; }
 .alerta .icone { margin-top: 2px; }
 .alerta-texto { flex: 1; }
 .alerta a { font-weight: 600; white-space: nowrap; color: inherit; }
+/* Alertas do painel: folha branca com uma marca de cor à esquerda, em vez de caixas coloridas inteiras. */
+.alertas .alerta { background: var(--folha); color: var(--tinta); border-color: var(--linho); border-left-width: 3px; }
+.alertas .alerta > .icone { color: var(--alerta-cor, var(--tinta-suave)); }
+.alertas .alerta a { color: var(--azul-texto); }
+.alertas .alerta-critico { --alerta-cor: var(--critico); border-left-color: var(--critico); }
+.alertas .alerta-estouro { --alerta-cor: var(--estouro); border-left-color: var(--estouro); }
+.alertas .alerta-atencao { --alerta-cor: var(--atencao); border-left-color: var(--atencao); }
+.alertas { display: grid; gap: 0; }
+.alertas .alerta + .alerta { margin-top: -1px; }
+.alertas .alerta { border-radius: 0; }
+.alertas .alerta:first-child { border-top-left-radius: var(--raio-folha); border-top-right-radius: var(--raio-folha); }
+.alertas .alerta:last-child { border-bottom-left-radius: var(--raio-folha); border-bottom-right-radius: var(--raio-folha); }
 .alerta-atencao { background: var(--atencao-fundo); border-color: var(--atencao-fio); border-left-color: var(--atencao); color: var(--atencao-texto); }
 .alerta-critico { background: var(--critico-fundo); border-color: var(--critico-fio); border-left-color: var(--critico); color: var(--critico-texto); }
+.alerta-estouro { background: var(--estouro-fundo); border-color: var(--estouro-fio); border-left-color: var(--estouro); color: var(--estouro-texto); }
 .alerta-ok { background: var(--ok-fundo); border-color: var(--ok-fio); border-left-color: var(--ok); color: var(--ok-texto); }
 .alerta-info { background: var(--serenity-suave); border-color: var(--serenity-claro); border-left-color: var(--azul); color: var(--azul-texto); }
 
@@ -435,6 +464,10 @@ main { padding: 32px 0 72px; }
   --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zM7.1 4h1.8v5H7.1zm0 6.2h1.8v1.8H7.1z'/%3E%3C/svg%3E");
   background: var(--critico-fundo); color: var(--critico-texto); border-color: var(--critico-fio);
 }
+.selo-estouro {
+  --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2l6 6h-4v6H6V8H2z'/%3E%3C/svg%3E");
+  background: var(--estouro-fundo); color: var(--estouro-texto); border-color: var(--estouro-fio);
+}
 .selo-neutro { background: var(--neutro-fundo); color: var(--tinta-suave); border-color: var(--linho); }
 .selo-apagado {
   --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='7' width='10' height='2' rx='1'/%3E%3C/svg%3E");
@@ -451,6 +484,10 @@ main { padding: 32px 0 72px; }
 .progresso-barra.ok { background: linear-gradient(90deg, var(--serenity), var(--azul)); }
 .progresso-barra.atencao { background: var(--atencao); }
 .progresso-barra.critico { background: var(--critico); }
+.progresso-barra.estouro { background: var(--estouro); }
+.progresso-ok { font-size: .82rem; color: var(--ok-texto); }
+.progresso-a-definir { margin: 0; font-size: .88rem; font-style: italic; color: var(--tinta-apagada); }
+.vazio-num { color: var(--linho-forte); }
 .progresso-legenda {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
   font-size: .82rem; color: var(--tinta-suave);

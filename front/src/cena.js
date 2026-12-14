@@ -10,6 +10,7 @@ import {
   BufferAttribute, BufferGeometry, Color, NormalBlending, PerspectiveCamera,
   Points, Scene, ShaderMaterial, WebGLRenderer,
 } from "three";
+import { criarAquarela } from "./aquarela.js";
 
 const CHAVE_RELOGIO = "aceito:cena:inicio";
 
@@ -174,7 +175,7 @@ function relogioDaSessao() {
 /** Cria a cena no canvas. Devolve null se o aparelho não tiver WebGL. */
 const MODOS = {
   // telas de entrar / criar conta: peça grande, poeira no ar
-  acesso: { total: [14000, 7000], fracao: 0.74, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
+  acesso: { aquarela: true, total: [14000, 7000], fracao: 0.74, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
   // convite do painel: só as alianças, pequenas, quase sem poeira
   convite: { total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
 };
@@ -212,6 +213,9 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     transparent: true, depthWrite: false, blending: NormalBlending, // fundo claro: somar cores estouraria para branco
   });
   const pontos = new Points(montarGeometria(total, cfg.fracao), material);
+  // Telas de acesso: a aquarela é desenhada antes, no mesmo canvas, e as alianças por cima.
+  const fundo = cfg.aquarela ? criarAquarela(compacto) : null;
+  if (fundo) renderer.autoClear = false;
   pontos.frustumCulled = false;
   cena.add(pontos);
 
@@ -228,6 +232,7 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     // Desktop: alianças no terço de cima, sobre a assinatura. Celular: no alto da faixa da cena.
     uniforms.uDesloc.value = cfg.desloc[compacto ? 1 : 0];
     uniforms.uEscalaPx.value = Math.max(h, 420) * dpr * 0.012;
+    if (fundo) fundo.uniforms.uRes.value.set(w * dpr, h * dpr);
   }
   ajustar();
   new ResizeObserver(ajustar).observe(canvas);
@@ -246,6 +251,15 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     p.x += (alvo.x - p.x) * 0.035;
     p.y += (alvo.y - p.y) * 0.035;
     uniforms.uTempo.value = tempo();
+    renderizar();
+  }
+
+  function renderizar() {
+    if (fundo) {
+      fundo.uniforms.uTempo.value = uniforms.uTempo.value;
+      renderer.clear();
+      renderer.render(fundo.cena, fundo.camera);
+    }
     renderer.render(cena, camera);
   }
 
@@ -263,7 +277,7 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
 
   if (movimentoReduzido) {
     uniforms.uTempo.value = 12; // um quadro parado, já formado
-    renderer.render(cena, camera);
+    renderizar();
   } else {
     tocar();
   }

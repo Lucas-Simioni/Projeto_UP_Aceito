@@ -174,7 +174,7 @@ def test_rf11_painel_com_dados_reais(logado, casal):
     assert "R$ 500,00" in html                      # pago
     assert "R$ 58.500,00" in html                   # ainda posso gastar
     assert "Buffet passou do planejado em R$ 500,00." in html          # A01
-    assert "Você tem 1 parcela(s) atrasada(s)." in html                 # A05
+    assert "Você tem 1 parcela atrasada." in html                 # A05
     assert 'id="grafico-categorias"' in html and "Próximas parcelas" in html
 
 
