@@ -1,6 +1,6 @@
 # Arquitetura e decisões de implementação
 
-Este documento descreve como o planejamento (situação 1) virou código e registra as decisões tomadas onde o documento de planejamento era ambíguo ou silencioso.
+Este documento descreve a arquitetura do Aceito! e registra as decisões de implementação. Os códigos RNxx/RFxx são os identificadores das regras de negócio e aparecem também nos nomes dos testes.
 
 ## 1. Camadas (MVC + serviços)
 
@@ -38,7 +38,7 @@ O documento previa três arquivos em `services/`; a camada foi dividida em mais 
 
 ## 2. Banco de dados
 
-O esquema é o do [`schema.sql`](situacao-1-planejamento/banco/schema.sql): 7 tabelas, mesmos tipos, CHECK, UNIQUE, índices e regras ON DELETE. Ele é gerado pelos models e versionado em `migrations/` (Flask-Migrate). A 3ª forma normal foi mantida: totais, saldo, situação de parcela/categoria, número de parcelas e custo por convidado **são calculados, nunca gravados**.
+O esquema tem 7 tabelas, mesmos tipos, CHECK, UNIQUE, índices e regras ON DELETE. Ele é gerado pelos models e versionado em `migrations/` (Flask-Migrate). A 3ª forma normal foi mantida: totais, saldo, situação de parcela/categoria, número de parcelas e custo por convidado **são calculados, nunca gravados**.
 
 No SQLite (desenvolvimento e testes), `PRAGMA foreign_keys=ON` é ligado em cada conexão para que CASCADE, RESTRICT e SET NULL funcionem como no PostgreSQL.
 
@@ -93,51 +93,49 @@ No SQLite (desenvolvimento e testes), `PRAGMA foreign_keys=ON` é ligado em cada
 | RNF08 | `controllers/comum.py` | TI03, `test_rnf08_*` (14 casos) |
 | RNF09 | consultas com carregamento antecipado (`selectinload`) | `test_rnf09_*` (500 convidados, 200 parcelas) |
 
-## 6. Identidade visual: evolução da seção 15
+## 6. Identidade visual
 
-A primeira versão seguia a seção 15 ao pé da letra (verde-sálvia #5E7D63, fundo #FAF8F5, texto #2B2B2B, fonte Inter).
-Funcionava, mas tinha cara de painel administrativo genérico: nada dizia "casamento". A revisão mantém o verde como
-cor principal e as cores de situação, e dá ao app uma identidade de **papelaria de casamento**, inspirada no convite
-impresso: papel bom, tinta escura e um único acento.
+O app inteiro usa a identidade **serenity**. O azul é a cor da interface (botões, links, foco, gráfico, barras), e o
+**quartzo-rosa**, par clássico do serenity, fica reservado ao que é do casal: o convite do painel, a contagem regressiva
+e a segunda aliança da cena 3D. A planilha é azul; o casamento é azul e rosa.
 
 ### Paleta
 
-| Papel | Antes (seção 15) | Agora | Motivo |
+| Papel | Cor | Uso | Contraste |
 |---|---|---|---|
-| Cor principal (botões, links, foco) | Sálvia #5E7D63 | Eucalipto #4F6B55 | O mesmo verde, mais escuro. Com texto branco o contraste sobe de 4,6:1 (no limite do AA) para 5,9:1. O sálvia #5E7D63 continua em ícones e preenchimentos. |
-| Fundo da página | #FAF8F5 (creme) | Névoa #F3F5F1 | Papel frio, levemente esverdeado, que combina com o eucalipto. O creme com serifa é o visual mais repetido em sites de casamento. |
-| Texto | #2B2B2B | Tinta #263027 | Tinta verde-escura, coerente com a cor principal (contraste de 12,5:1 sobre o fundo). |
-| Fios e bordas | #E7E2DA | Linho #DCE1D8 | Separam o conteúdo como num impresso. Os campos de formulário usam #8A958C (3,1:1, WCAG 1.4.11). |
-| Acento | — | Malva #8A5A72 | Tom de flor seca. Usado **só** na contagem regressiva, no "!" da marca, no fio do convite e no código das páginas de erro. |
-| Situações | #2E7D32 / #B26A00 / #C62828 | #2E7D32 / #B26A00 / #B3261E | Os mesmos tons nas barras e nos botões. O texto dos selos usa versões mais escuras (#276C2B, #7A4A00, #A3221B) para passar AA sobre o fundo claro de cada selo. |
-
-Todos os pares de texto e fundo foram conferidos pela fórmula de contraste da WCAG 2.1. O menor contraste de
-texto é 4,77:1 (texto apagado sobre o fundo) e o dos fios de foco e controles é ≥ 3:1.
+| Azul-noite (`--azul`) | #3F578A | botões, links, foco, barra "contratado" | branco sobre ele 7,1:1 |
+| Serenity (`--serenity`) | #92A8D1 | cena, fios, início do degradê das barras | decorativo (2,2:1), nunca texto |
+| Serenity médio | #7186B0 | ícones, bordas de campo | 3,4:1 (WCAG 1.4.11) |
+| Serenity claro / suave | #E3EAF5 / #EEF2F9 | destaque "Ainda posso gastar", hover, planejado no gráfico | — |
+| Quartzo-rosa (`--quartzo`) | #F7CAC9 | brilho de fundo do convite, segunda aliança | decorativo |
+| Rosa antigo (`--rosa`) | #A2556A | contagem regressiva, ícones do convite | 5,2:1 no branco |
+| Céu (fundo) | #F2F5FA | fundo da página | — |
+| Tinta | #1E2A44 | texto | 13:1 no céu |
+| Situações | ok #2E7A55, atenção #B26A00, crítico #B3261E | barras e selos (textos em tons mais escuros) | selos ≥ 4,5:1 |
 
 ### Tipografia
+- **Bodoni Moda** (didone de alto contraste, como a gravação de um convite) nos títulos, na marca e na contagem.
+- **Hanken Grotesk** no resto: algarismos tabulares alinham as colunas de R$.
 
-- **Marcellus** (serifa de inspiração lapidar, que lembra a gravação de um convite), só em títulos `h1`, na marca, na
-  contagem regressiva, no dia das próximas parcelas e no código das páginas de erro.
-- **Hanken Grotesk** no lugar da Inter para todo o resto. Foi escolhida porque os algarismos já vêm com largura fixa
-  (tabulares), o que deixa as colunas de valores em R$ alinhadas. Outras candidatas (como Albert Sans) têm algarismos
-  proporcionais e não oferecem a variante tabular.
-- Os cabeçalhos de tabela deixaram de usar caixa alta: rótulos em caixa normal são mais fáceis de ler.
+### Movimento
+| Onde | O quê | Ferramenta |
+|---|---|---|
+| Troca de página | o topo fica parado e só o conteúdo desliza | View Transitions entre documentos (CSS) |
+| Rolagem | rolagem suave, igual em mouse e trackpad; para quando há janela aberta | Lenis |
+| Extrato (painel, orçamento, convidados) | os valores contam até o número final quando aparecem | GSAP + ScrollTrigger |
+| Barras de orçamento | se desenham ao entrar na tela | GSAP + ScrollTrigger |
+| Gráfico | barras crescem em sequência | Chart.js |
+| Convite do painel | duas alianças de partículas (serenity e quartzo), formadas uma vez por sessão | three.js, carregado só no painel |
+
+Regras: nada anima com "reduzir movimento" ligado; a cena para quando sai da tela ou a aba fica escondida;
+leitores de tela ouvem o valor final, não a contagem. O JavaScript é dividido em partes (`front/` → `app/static/js/`):
+o three.js (~135 KB comprimido) só baixa nas telas que mostram as alianças, e o Chart.js agora vem do próprio site, sem CDN.
 
 ### Componentes e acessibilidade
-
-- **Convite do painel:** nomes do casal, data, local e contagem regressiva dentro de um fio duplo. O fio duplo aparece
-  só onde está "o evento": o convite do painel, o painel lateral de entrar/criar conta e as páginas de erro.
-- **Extrato:** os números principais (painel, orçamento, convidados) ficam numa folha só, dividida por fios, em vez de
-  cartões soltos e iguais.
-- **Selos de situação:** o texto continua escrito no selo ("Paga", "Atrasada", "Acima do planejado"…), e cada tom ganha
-  uma forma própria: ✓ ok, triângulo atenção, "!" crítico, anel neutro, traço descartado. A situação não depende só da cor.
-- **Gráfico:** o planejado é uma barra vazada com contorno (3,7:1) e o contratado uma barra cheia. As séries se
-  distinguem pela forma, e a tabela acessível com os mesmos dados continua no painel.
-- **Foco:** contorno de 2 px em eucalipto (`outline`, não `box-shadow`, para aparecer no modo de alto contraste do Windows).
-- **Sem JavaScript:** o menu do celular só recolhe quando a página marca `<html class="js">`. Sem JavaScript, ele aparece
-  aberto, empilhado abaixo da marca. Formulários, o botão Pagar (link para a tela de pagamento) e os filtros (botão
-  Filtrar em `<noscript>`) funcionam normalmente.
-- **Movimento:** as animações (mensagens e janela de diálogo) só rodam com `prefers-reduced-motion: no-preference`.
+- **Selos de situação:** o texto continua escrito no selo, e cada tom tem uma forma própria (✓, triângulo, "!", anel, traço).
+- **Gráfico:** planejado é barra vazada com contorno, contratado é barra cheia; a tabela acessível com os mesmos dados continua no painel.
+- **Foco:** contorno de 2 px em azul-noite (`outline`, para aparecer no alto contraste do Windows).
+- **Sem JavaScript:** tudo funciona; só não há movimento.
 
 ## 7. Telas de acesso e redefinição de senha
 
@@ -151,11 +149,8 @@ texto é 4,77:1 (texto apagado sobre o fundo) e o dos fios de foco e controles �
 | `<meta name="referrer" content="no-referrer">` nas telas de acesso. | O token não vaza para o Google Fonts pelo cabeçalho Referer. |
 | Envio pela API HTTP da Resend ou por SMTP; sem configuração, o link vai para o terminal só no desenvolvimento. | Algumas hospedagens gratuitas bloqueiam portas SMTP; em produção um link nunca é gravado em log. |
 
-### Identidade das telas de acesso
-As telas antes do login usam a identidade **serenity**: céu `#F2F5FA`, tinta azul-noite `#1E2A44`, botão `#3F578A`
-(7,1:1 com texto branco) e o serenity `#92A8D1` só na cena e nos fios (2,2:1, nunca como texto).
-Títulos em Bodoni Moda, que lembra a gravação de um convite; o resto continua em Hanken Grotesk.
-`acesso.css` troca os tokens de `app.css` dentro de `.tela-acesso`, então campos, botões e mensagens são os mesmos componentes.
+### Telas de acesso
+Usam os mesmos tokens de `app.css`; `acesso.css` só cuida da composição (cena em tela cheia e folha do formulário).
 
 A cena (three.js, `front/src/cena.js`) desenha duas alianças entrelaçadas feitas de poeira de luz. A forma é calculada
 na GPU; o JavaScript só atualiza o tempo e a posição do ponteiro. Na primeira visita da sessão a poeira se junta e forma

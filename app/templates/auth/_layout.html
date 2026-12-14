@@ -4,7 +4,6 @@
 {% block cabeca %}
   {# O endereço de redefinição leva o token: não pode vazar para outros sites pelo Referer. #}
   <meta name="referrer" content="no-referrer">
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/acesso.css') }}">
 {% endblock %}
 {% block corpo %}
@@ -27,6 +26,7 @@
   </main>
 </div>
 {% endblock %}
+{% block movimento %}{% endblock %}
 {% block scripts %}
   <script type="module" src="{{ url_for('static', filename='js/acesso.min.js') }}"></script>
 {% endblock %}

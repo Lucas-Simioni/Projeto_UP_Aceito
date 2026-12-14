@@ -6,5 +6,6 @@
 <p class="acesso-intro">Se existir uma conta com <strong>{{ email }}</strong>, o link para criar uma nova senha chega em alguns minutos. Ele vale por {{ horas }} hora.</p>
 <p class="acesso-nota">Não chegou? Procure na caixa de spam ou peça outro link.</p>
 <a class="botao botao-secundario botao-largo" href="{{ url_for('auth.esqueci_senha') }}">Pedir outro link</a>
-<p class="acesso-alternativa"><a href="{{ url_for('auth.entrar') }}">Voltar para entrar</a></p>
+<p class="acesso-alternativa">Ainda não tem conta? <a href="{{ url_for('auth.criar_conta') }}">Criar conta</a></p>
+<p class="acesso-alternativa acesso-alternativa-junta"><a href="{{ url_for('auth.entrar') }}">Voltar para entrar</a></p>
 {% endblock %}

@@ -5,6 +5,8 @@
 {% set p = painel %}
 
 <section class="convite" aria-label="Casamento">
+  {# As duas alianças da tela de entrada, uma serenity e outra quartzo-rosa. Decorativa. #}
+  <div class="convite-cena" aria-hidden="true"><canvas data-cena-convite></canvas></div>
   <div class="convite-casal">
     <h1>{{ casamento.nome_casal }}</h1>
     <p class="convite-data">
@@ -15,7 +17,7 @@
   {% if p.dias_restantes > 0 %}
     <p class="contagem">
       <span class="contagem-antes">{{ 'Falta' if p.dias_restantes == 1 else 'Faltam' }}</span>
-      <span class="contagem-numero">{{ p.dias_restantes }}</span>
+      <span class="contagem-numero" data-contar="{{ p.dias_restantes }}" data-casas="0">{{ p.dias_restantes }}</span>
       <span class="contagem-texto">{{ 'dia' if p.dias_restantes == 1 else 'dias' }} para o “aceito”</span>
     </p>
   {% elif p.dias_restantes == 0 %}
@@ -137,7 +139,6 @@
 
 {% block scripts %}
 {% if painel.tem_gastos %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-<script src="{{ url_for('static', filename='js/grafico.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/grafico.min.js') }}"></script>
 {% endif %}
 {% endblock %}

@@ -6,30 +6,13 @@
    Contrastes (WCAG 2.1): tinta #1E2A44 sobre céu 13:1 · texto suave #4F5D78 6:1 ·
    botão branco sobre #3F578A 7,1:1 · borda de campo #7186B0 3,7:1 (1.4.11).
    O serenity #92A8D1 é só da cena e dos fios: não passa AA como texto.
+   O quartzo-rosa aparece na segunda aliança da cena.
    ========================================================================== */
 
 .tela-acesso {
-  /* reaproveita os componentes de app.css trocando os tokens da marca */
-  --eucalipto: #3f578a;
-  --eucalipto-escuro: #33487a;
-  --eucalipto-texto: #3f578a;
-  --salvia: #7186b0;
-  --salvia-suave: #e8edf6;
-  --tinta: #1e2a44;
-  --tinta-suave: #4f5d78;
-  --tinta-apagada: #5f6c87;
-  --borda-campo: #7186b0;
-  --linho: #d5ddeb;
-  --nevoa: #f2f5fa;
-  --folha: #ffffff;
-  --raio-controle: 10px;
-
-  --serenity: #92a8d1;
-  --serenity-bruma: #dfe6f3;
-  --ceu: #f2f5fa;
-  --fonte-marca: "Bodoni Moda", "Didot", "Bodoni 72", "Times New Roman", serif;
+  /* Os tokens de cor vêm de app.css; aqui só o que é próprio destas telas. */
   --largura-folha: clamp(400px, 34vw, 500px);
-
+  --fonte-marca: var(--fonte-titulo);
   background: var(--ceu);
   color: var(--tinta);
 }
@@ -136,12 +119,12 @@
   transition: border-color .15s ease, box-shadow .2s ease;
 }
 .tela-acesso input:focus {
-  outline: 2px solid var(--eucalipto);
+  outline: 2px solid var(--azul);
   outline-offset: 1px;
   box-shadow: 0 0 0 6px rgba(146, 168, 209, .22);
 }
 .campo-rotulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.link-discreto { font-size: .86rem; font-weight: 500; color: var(--eucalipto); }
+.link-discreto { font-size: .86rem; font-weight: 500; color: var(--azul); }
 
 .campo-senha { position: relative; }
 .campo-senha input { padding-right: 104px; }
@@ -150,17 +133,17 @@
   position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 36px; padding: 0 10px;
-  font: inherit; font-size: .84rem; font-weight: 600; color: var(--eucalipto);
+  font: inherit; font-size: .84rem; font-weight: 600; color: var(--azul);
   background: none; border: 0; border-radius: 8px; cursor: pointer;
 }
-.mostrar-senha:hover { background: var(--salvia-suave); }
-.mostrar-senha:focus-visible { outline: 2px solid var(--eucalipto); outline-offset: 0; }
+.mostrar-senha:hover { background: var(--serenity-suave); }
+.mostrar-senha:focus-visible { outline: 2px solid var(--azul); outline-offset: 0; }
 .mostrar-senha .icone { width: 17px; height: 17px; }
 .mostrar-senha[aria-pressed="true"] .icone { opacity: .55; }
 .aviso-caps { font-size: .85rem; color: var(--atencao-texto); }
 
 .tela-acesso .caixa-checagem { margin: 2px 0 22px; color: var(--tinta-suave); cursor: pointer; }
-.tela-acesso .caixa-checagem input { accent-color: var(--eucalipto); }
+.tela-acesso .caixa-checagem input { accent-color: var(--azul); }
 .tela-acesso .botao { min-height: 50px; border-radius: 12px; font-size: 1rem; letter-spacing: .005em; }
 .tela-acesso .botao-primario { box-shadow: 0 10px 24px -12px rgba(63, 87, 138, .75); transition: background .15s ease, transform .15s ease, box-shadow .2s ease; }
 .tela-acesso .botao-primario:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(63, 87, 138, .8); }
@@ -213,3 +196,4 @@
 /* Antes da coreografia de entrada rodar (primeira visita), o JS marca .intro.
    Sem JS ou com movimento reduzido, nada fica escondido. */
 .intro [data-marca], .intro [data-frase], .intro .acesso-folha-miolo > * { visibility: hidden; }
+.acesso-alternativa-junta { margin-top: 10px; }

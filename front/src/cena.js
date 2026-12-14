@@ -27,6 +27,7 @@ const VERTEX = /* glsl */ `
 
   varying float vTom;
   varying float vAlfa;
+  varying float vAnel;        // 0 = aliança serenity, 1 = aliança quartzo-rosa, -1 = poeira
 
   const float RAIO = 1.0;
 
@@ -78,6 +79,7 @@ const VERTEX = /* glsl */ `
     float brilho = .55 + .45 * sin(uTempo * (1.2 + aSorte.y * 2.) + aSorte.y * 60.);
     gl_PointSize = aSorte.x * uEscalaPx / profundidade;
     vTom = aSorte.w;
+    vAnel = aTipo > .5 ? aDeslize.x : -1.;
     vAlfa = (aTipo > .5 ? .85 : .32) * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
   }
 `;
@@ -86,8 +88,11 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uCorPerola;
   uniform vec3 uCorSerenity;
   uniform vec3 uCorNoite;
+  uniform vec3 uCorQuartzo;
+  uniform vec3 uCorRosa;
   varying float vTom;
   varying float vAlfa;
+  varying float vAnel;
 
   void main() {
     vec2 c = gl_PointCoord - .5;
@@ -98,6 +103,11 @@ const FRAGMENT = /* glsl */ `
     float halo = smoothstep(.5, .1, d) * .45;
     vec3 cor = vTom < .55 ? mix(uCorPerola, uCorSerenity, vTom / .55)
                           : mix(uCorSerenity, uCorNoite, (vTom - .55) / .45);
+    // A segunda aliança é quartzo-rosa: as duas cores do casal, entrelaçadas.
+    if (vAnel > .5) {
+      cor = vTom < .55 ? mix(uCorPerola, uCorQuartzo, vTom / .55)
+                       : mix(uCorQuartzo, uCorRosa, (vTom - .55) / .45);
+    }
     gl_FragColor = vec4(cor, (nucleo + halo) * vAlfa);
   }
 `;
@@ -108,8 +118,8 @@ function aleatorioNormal() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-function montarGeometria(total) {
-  const naAlianca = Math.floor(total * 0.74);
+function montarGeometria(total, fracaoAlianca) {
+  const naAlianca = Math.floor(total * fracaoAlianca);
   const inicio = new Float32Array(total * 3);
   const deslize = new Float32Array(total * 3);
   const sorte = new Float32Array(total * 4);
@@ -162,7 +172,15 @@ function relogioDaSessao() {
 }
 
 /** Cria a cena no canvas. Devolve null se o aparelho não tiver WebGL. */
-export function criarCena(canvas, { movimentoReduzido }) {
+const MODOS = {
+  // telas de entrar / criar conta: peça grande, poeira no ar
+  acesso: { total: [14000, 7000], fracao: 0.74, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
+  // convite do painel: só as alianças, pequenas, quase sem poeira
+  convite: { total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
+};
+
+export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
+  const cfg = MODOS[modo];
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
@@ -172,10 +190,10 @@ export function criarCena(canvas, { movimentoReduzido }) {
   renderer.setClearColor(0x000000, 0);
 
   const compacto = window.matchMedia("(max-width: 900px)").matches;
-  const total = compacto ? 7000 : 14000;
+  const total = cfg.total[compacto ? 1 : 0];
   const cena = new Scene();
   const camera = new PerspectiveCamera(34, 1, 0.1, 50);
-  camera.position.set(0, 0, compacto ? 6.4 : 5.4);
+  camera.position.set(0, 0, cfg.distancia);
 
   const uniforms = {
     uTempo: { value: 0 },
@@ -186,12 +204,14 @@ export function criarCena(canvas, { movimentoReduzido }) {
     uCorPerola: { value: new Color("#ffffff") },
     uCorSerenity: { value: new Color("#92a8d1") },
     uCorNoite: { value: new Color("#3f578a") },
+    uCorQuartzo: { value: new Color("#efbcc0") },
+    uCorRosa: { value: new Color("#c07a8b") },
   };
   const material = new ShaderMaterial({
     vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms,
     transparent: true, depthWrite: false, blending: NormalBlending, // fundo claro: somar cores estouraria para branco
   });
-  const pontos = new Points(montarGeometria(total), material);
+  const pontos = new Points(montarGeometria(total, cfg.fracao), material);
   pontos.frustumCulled = false;
   cena.add(pontos);
 
@@ -203,11 +223,11 @@ export function criarCena(canvas, { movimentoReduzido }) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Telas estreitas: afasta a câmera para as duas alianças caberem inteiras.
-    camera.position.z = (compacto ? 5.6 : 5.6) * Math.max(1, 1.25 / camera.aspect);
+    camera.position.z = cfg.distancia * Math.max(1, 1.25 / camera.aspect);
     camera.updateProjectionMatrix();
     // Desktop: alianças no terço de cima, sobre a assinatura. Celular: no alto da faixa da cena.
-    uniforms.uDesloc.value = compacto ? { x: 0, y: 0.85, z: 0 } : { x: 0.05, y: 0.42, z: 0 };
-    uniforms.uEscalaPx.value = h * dpr * 0.012;
+    uniforms.uDesloc.value = cfg.desloc[compacto ? 1 : 0];
+    uniforms.uEscalaPx.value = Math.max(h, 420) * dpr * 0.012;
   }
   ajustar();
   new ResizeObserver(ajustar).observe(canvas);
@@ -233,7 +253,13 @@ export function criarCena(canvas, { movimentoReduzido }) {
   function tocar() { if (!rodando && !movimentoReduzido) { rodando = true; renderer.setAnimationLoop(desenhar); } }
   function parar() { rodando = false; renderer.setAnimationLoop(null); }
   // Aba escondida não gasta bateria.
-  document.addEventListener("visibilitychange", () => (document.hidden ? parar() : tocar()));
+  let visivel = true;
+  document.addEventListener("visibilitychange", () => (document.hidden ? parar() : visivel && tocar()));
+  // Fora da tela (convite do painel depois de rolar) também não desenha.
+  new IntersectionObserver(([e]) => {
+    visivel = e.isIntersecting;
+    if (visivel && !document.hidden) tocar(); else parar();
+  }).observe(canvas);
 
   if (movimentoReduzido) {
     uniforms.uTempo.value = 12; // um quadro parado, já formado
