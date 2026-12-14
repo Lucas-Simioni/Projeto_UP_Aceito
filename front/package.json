@@ -1,0 +1,17 @@
+{
+  "name": "aceito-front",
+  "private": true,
+  "description": "Fontes do JavaScript animado das telas do Aceito!. O resultado compilado fica em app/static/js e é versionado, então o deploy não precisa de Node.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/acesso.js --bundle --minify --format=esm --target=es2020 --legal-comments=linked --outfile=../app/static/js/acesso.min.js",
+    "dev": "npm run build -- --watch"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

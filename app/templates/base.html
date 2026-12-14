@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   {% block cabeca %}{% endblock %}
 </head>
-<body>
+<body{% block classe_corpo %}{% endblock %}>
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
   {% block corpo %}
   {% set secao = request.blueprint %}

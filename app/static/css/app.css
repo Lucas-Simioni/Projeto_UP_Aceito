@@ -683,37 +683,8 @@ input[readonly] { background: var(--nevoa); color: var(--tinta-suave); border-st
 
 .secao { margin-bottom: 20px; }
 
-/* ---------------------------------------------------------------- 19. telas de acesso */
-
-.acesso { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.acesso-lado { background: var(--eucalipto); color: #fff; padding: 28px; display: flex; }
-.acesso-moldura {
-  flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 44px 40px;
-  border: 1px solid rgba(255, 255, 255, .38);
-  box-shadow: inset 0 0 0 5px var(--eucalipto), inset 0 0 0 6px rgba(255, 255, 255, .38);
-}
-.acesso-lado .marca { color: #fff; }
-.acesso-lado .marca-simbolo { color: #fff; }
-.acesso-lado .marca em { color: #f1dfe8; }
-.acesso-lado h2 {
-  font-family: var(--fonte-titulo); font-weight: 400; font-size: 2.15rem; line-height: 1.2; max-width: 15em; color: #fff;
-}
-.acesso-lado ul { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 14px; max-width: 26em; }
-.acesso-lado li { display: flex; gap: 12px; color: #e7efe6; }
-.acesso-lado li .icone { margin-top: 3px; color: #fff; }
-.acesso-lado small { color: #e7efe6; font-size: .9rem; }
-.acesso-principal { display: grid; place-items: center; padding: 40px 20px; background: var(--folha); }
-.acesso-caixa { width: 100%; max-width: 400px; }
-.acesso-caixa > p { color: var(--tinta-suave); margin: 8px 0 26px; }
-.acesso-caixa .marca { display: none; margin-bottom: 32px; }
-.acesso-caixa .botao-largo { margin-top: 6px; }
-.acesso-alternativa { margin-top: 22px; text-align: center; color: var(--tinta-suave); font-size: .94rem; }
-@media (max-width: 860px) {
-  .acesso { grid-template-columns: minmax(0, 1fr); }
-  .acesso-lado { display: none; }
-  .acesso-caixa .marca { display: inline-flex; }
-  .acesso-principal { place-items: start center; padding-top: 44px; background: var(--nevoa); }
-}
+/* ---------------------------------------------------------------- 19. telas de acesso
+   Ficam em acesso.css (identidade serenity, cena 3D e transições). */
 
 /* ---------------------------------------------------------------- 20. caixa de diálogo */
 

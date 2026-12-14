@@ -1,0 +1,10 @@
+{% extends 'auth/_layout.html' %}
+{% import '_macros.html' as m with context %}
+{% block titulo %}Confira seu e-mail{% endblock %}
+{% block conteudo %}
+<h1>Confira seu e-mail</h1>
+<p class="acesso-intro">Se existir uma conta com <strong>{{ email }}</strong>, o link para criar uma nova senha chega em alguns minutos. Ele vale por {{ horas }} hora.</p>
+<p class="acesso-nota">Não chegou? Procure na caixa de spam ou peça outro link.</p>
+<a class="botao botao-secundario botao-largo" href="{{ url_for('auth.esqueci_senha') }}">Pedir outro link</a>
+<p class="acesso-alternativa"><a href="{{ url_for('auth.entrar') }}">Voltar para entrar</a></p>
+{% endblock %}

@@ -114,3 +114,39 @@
   <button type="submit" class="botao botao-texto botao-pequeno">{{ icone('estornar', 'icone-pequeno') }}Estornar</button>
 </form>
 {%- endmacro %}
+
+{# Campo de senha com botão de mostrar/ocultar e aviso de Caps Lock (telas de acesso). #}
+{% macro campo_senha(field, autocomplete, regras=False, acao=None, autofocus=False) -%}
+{% set tem_erro = field.errors|length > 0 %}
+{% set descritores = [] %}
+{% if regras %}{% set _ = descritores.append('regras-senha') %}{% endif %}
+{% set _ = descritores.append(field.id ~ '-caps') %}
+{% if tem_erro %}{% set _ = descritores.append(field.id ~ '-erro') %}{% endif %}
+{% set atributos = {'autocomplete': autocomplete, 'aria-describedby': descritores|join(' '), 'data-campo-senha': ''} %}
+{% if regras %}{% set _ = atributos.update({'data-senha': ''}) %}{% endif %}
+{% if tem_erro %}{% set _ = atributos.update({'aria-invalid': 'true'}) %}{% endif %}
+{% if autofocus %}{% set _ = atributos.update({'autofocus': True}) %}{% endif %}
+<div class="campo{% if tem_erro %} com-erro{% endif %}">
+  <div class="campo-rotulo">
+    <label for="{{ field.id }}">{{ field.label.text }}</label>
+    {% if acao %}{{ acao }}{% endif %}
+  </div>
+  <div class="campo-senha">
+    {{ field(**atributos) }}
+    <button type="button" class="mostrar-senha" data-mostrar-senha aria-controls="{{ field.id }}" aria-pressed="false" hidden>
+      {{ icone('olho') }}<span>Mostrar</span>
+    </button>
+  </div>
+  <span class="aviso-caps" id="{{ field.id }}-caps" data-caps hidden>A tecla Caps Lock está ativada.</span>
+  {% if regras %}
+  <ul class="regras-senha" id="regras-senha">
+    <li data-regra="tamanho">Pelo menos 8 caracteres</li>
+    <li data-regra="letra">Pelo menos uma letra</li>
+    <li data-regra="numero">Pelo menos um número</li>
+  </ul>
+  {% endif %}
+  {% if tem_erro %}
+    <span class="erro-campo" id="{{ field.id }}-erro">{{ icone('erro') }}<span>{{ field.errors|first }}</span></span>
+  {% endif %}
+</div>
+{%- endmacro %}

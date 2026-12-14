@@ -138,3 +138,27 @@ texto é 4,77:1 (texto apagado sobre o fundo) e o dos fios de foco e controles �
   aberto, empilhado abaixo da marca. Formulários, o botão Pagar (link para a tela de pagamento) e os filtros (botão
   Filtrar em `<noscript>`) funcionam normalmente.
 - **Movimento:** as animações (mensagens e janela de diálogo) só rodam com `prefers-reduced-motion: no-preference`.
+
+## 7. Telas de acesso e redefinição de senha
+
+### Esqueci a senha
+| Decisão | Motivo |
+|---|---|
+| Link assinado com `itsdangerous` (chave `SECRET_KEY`, sal próprio), válido por 1 hora. | Não precisa de tabela nova nem migração. |
+| O link carrega um resumo do hash da senha atual; trocar a senha invalida o link. | Uso único sem guardar estado no banco. |
+| A tela responde igual exista a conta ou não, e o envio roda em segundo plano. | Não revela quais e-mails têm conta, nem pelo texto nem pelo tempo de resposta. |
+| A sessão guarda `id.resumo-da-senha` (`Usuario.get_id`). | Trocar a senha encerra as sessões abertas em outros aparelhos, inclusive as de "manter conectado". Efeito colateral aceito: na primeira publicação desta versão, todos precisam entrar de novo uma vez. |
+| `<meta name="referrer" content="no-referrer">` nas telas de acesso. | O token não vaza para o Google Fonts pelo cabeçalho Referer. |
+| Envio pela API HTTP da Resend ou por SMTP; sem configuração, o link vai para o terminal só no desenvolvimento. | Algumas hospedagens gratuitas bloqueiam portas SMTP; em produção um link nunca é gravado em log. |
+
+### Identidade das telas de acesso
+As telas antes do login usam a identidade **serenity**: céu `#F2F5FA`, tinta azul-noite `#1E2A44`, botão `#3F578A`
+(7,1:1 com texto branco) e o serenity `#92A8D1` só na cena e nos fios (2,2:1, nunca como texto).
+Títulos em Bodoni Moda, que lembra a gravação de um convite; o resto continua em Hanken Grotesk.
+`acesso.css` troca os tokens de `app.css` dentro de `.tela-acesso`, então campos, botões e mensagens são os mesmos componentes.
+
+A cena (three.js, `front/src/cena.js`) desenha duas alianças entrelaçadas feitas de poeira de luz. A forma é calculada
+na GPU; o JavaScript só atualiza o tempo e a posição do ponteiro. Na primeira visita da sessão a poeira se junta e forma
+as alianças (GSAP); nas trocas entre telas o relógio da cena continua de onde parou e as View Transitions do navegador
+reorganizam a folha do formulário, sem piscar. Com "reduzir movimento", a cena é um quadro parado e não há transições;
+com a aba escondida, a animação pausa.
