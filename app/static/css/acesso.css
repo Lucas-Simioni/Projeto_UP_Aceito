@@ -99,8 +99,8 @@
 .acesso-folha h1 {
   margin: 0;
   font-family: var(--fonte-marca);
-  font-optical-sizing: auto;
-  font-weight: 400;
+  font-variation-settings: var(--titulo-corte);
+  font-weight: var(--titulo-peso);
   font-size: 2.35rem;
   line-height: 1.08;
   letter-spacing: -.015em;
