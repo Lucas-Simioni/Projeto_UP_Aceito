@@ -146,7 +146,7 @@ o three.js (~135 KB comprimido) só baixa nas telas que mostram as alianças, e 
 | O link carrega um resumo do hash da senha atual; trocar a senha invalida o link. | Uso único sem guardar estado no banco. |
 | A tela responde igual exista a conta ou não, e o envio roda em segundo plano. | Não revela quais e-mails têm conta, nem pelo texto nem pelo tempo de resposta. |
 | A sessão guarda `id.resumo-da-senha` (`Usuario.get_id`). | Trocar a senha encerra as sessões abertas em outros aparelhos, inclusive as de "manter conectado". Efeito colateral aceito: na primeira publicação desta versão, todos precisam entrar de novo uma vez. |
-| `<meta name="referrer" content="no-referrer">` nas telas de acesso. | O token não vaza para o Google Fonts pelo cabeçalho Referer. |
+| `<meta name="referrer" content="same-origin">` nas telas de acesso. | O token não vaza para o Google Fonts pelo cabeçalho Referer. Não pode ser `no-referrer`: em HTTPS o Flask-WTF recusa formulário sem Referer do próprio site (teste em `test_csrf_https.py`). |
 | Envio pela API HTTP da Resend ou por SMTP; sem configuração, o link vai para o terminal só no desenvolvimento. | Algumas hospedagens gratuitas bloqueiam portas SMTP; em produção um link nunca é gravado em log. |
 
 ### Telas de acesso

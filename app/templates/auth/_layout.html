@@ -2,8 +2,10 @@
 {% import '_macros.html' as m with context %}
 {% block classe_corpo %} class="tela-acesso"{% endblock %}
 {% block cabeca %}
-  {# O endereço de redefinição leva o token: não pode vazar para outros sites pelo Referer. #}
-  <meta name="referrer" content="no-referrer">
+  {# O endereço de redefinição leva o token: não pode vazar para outros sites pelo Referer.
+     "same-origin" e não "no-referrer": em HTTPS o Flask-WTF exige o Referer do próprio site,
+     e sem ele todo formulário destas telas dá 400. #}
+  <meta name="referrer" content="same-origin">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/acesso.css') }}">
 {% endblock %}
 {% block corpo %}
