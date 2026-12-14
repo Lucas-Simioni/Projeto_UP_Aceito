@@ -186,6 +186,6 @@ sábado; cada parcela no dia do vencimento e cada prazo de definição no seu di
 No celular a grade vira agenda com os dias que têm alguma coisa. Sem mudança no banco.
 
 **Temas do casal** (`casamento.tema`, `app/services/temas.py`): 6 paletas prontas (Serenity, Rosé, Lavanda, Sálvia,
-Champanhe, Marinho). Cada uma troca só as variáveis de cor de `app.css` por um `<style>` no `<head>`; gráfico, aquarela
+Champanhe, Marinho). Cada uma troca só as variáveis de cor de `app.css` por um `<style>` no `<head>`; gráfico e aquarela
 leem essas variáveis. Vermelho de atraso, laranja de estouro, dourado e as alianças de ouro não mudam. O contraste de
 todas as paletas é conferido em teste (`tests/integration/test_temas.py`). As telas de acesso mantêm a marca serenity.
