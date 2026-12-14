@@ -168,3 +168,13 @@ na GPU; o JavaScript só atualiza o tempo e a posição do ponteiro. Na primeira
 as alianças (GSAP); nas trocas entre telas o relógio da cena continua de onde parou e as View Transitions do navegador
 reorganizam a folha do formulário, sem piscar. Com "reduzir movimento", a cena é um quadro parado e não há transições;
 com a aba escondida, a animação pausa.
+
+## 8. Cores e prazos das categorias
+
+| Decisão | Motivo |
+|---|---|
+| `categoria.cor`: chave de uma paleta fixa de 8 tons pastel (`app/services/prazos.CORES`), sem vermelho. | O casal organiza o orçamento visualmente; o vermelho continua significando só atraso. Chave inválida é ignorada. |
+| `categoria.definir_ate`: data limite para fechar o fornecedor. | Transforma "falta escolher o buffet" em algo com data. |
+| Categoria **definida** = tem pelo menos uma despesa. | Não pede um campo a mais; contratar já é definir. |
+| Prazo vencido sem definição = **alerta vermelho (A06)** e destaque em Próximas decisões. | É um atraso, como uma parcela vencida. A menos de 30 dias, atenção. |
+| "Sugerir prazos" preenche só categorias sem prazo e não definidas, com a antecedência comum no mercado (local 12 meses, buffet 10, foto 9, decoração e música 6, trajes 4, convites 3, outras 3); nunca antes de hoje + 14 dias nem depois do casamento. | Ponto de partida rápido, sem sobrescrever o que o casal já decidiu. |

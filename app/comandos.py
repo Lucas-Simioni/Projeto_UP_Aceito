@@ -60,6 +60,13 @@ def registrar_comandos(app: Flask) -> None:
         categorias = {c.nome: c for c in casamento.categorias}
         for nome, valor in PLANEJADO.items():
             categorias[nome].valor_planejado = Decimal(valor)
+        # cores pastel e prazos de definição, para o exemplo mostrar as duas coisas
+        for nome, cor in {"Local": "areia", "Buffet": "pessego", "Decoração": "rosa", "Fotografia e vídeo": "lavanda",
+                          "Música": "menta", "Trajes": "azul"}.items():
+            categorias[nome].cor = cor
+        categorias["Música"].definir_ate = hoje - timedelta(days=5)
+        categorias["Trajes"].definir_ate = hoje + timedelta(days=20)
+        categorias["Convites e papelaria"].definir_ate = hoje + timedelta(days=75)
 
         fornecedores = {}
         for categoria, nome, valor, status in FORNECEDORES:

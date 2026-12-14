@@ -31,6 +31,10 @@ TOM_SITUACAO = {
 }
 
 
+# Prazos de definição: vencido é atraso (vermelho); perto do prazo, atenção.
+TOM_PRAZO = {"Definida": "ok", "No prazo": "neutro", "Prazo próximo": "atencao", "Prazo vencido": "critico"}
+
+
 def data_br(valor: date | None) -> str:
     return valor.strftime("%d/%m/%Y") if valor else "—"
 
@@ -74,6 +78,7 @@ def registrar_auxiliares_de_template(app: Flask) -> None:
         data_extenso=data_extenso,
         plural=plural,
         tom=lambda situacao: TOM_SITUACAO.get(situacao, "neutro"),
+        tom_prazo=lambda situacao: TOM_PRAZO.get(situacao, "neutro"),
     )
     app.jinja_env.globals.update(mensagem=mensagem)
 

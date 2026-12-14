@@ -1,12 +1,13 @@
 """Formulários de cadastro: casamento, categoria, fornecedor, despesa, pagamento e convidado."""
 from flask_wtf import FlaskForm
-from wtforms import DateField, SelectField, StringField, TextAreaField
+from wtforms import DateField, RadioField, SelectField, StringField, TextAreaField
 from wtforms.validators import Length, NumberRange, Optional
 
 from app.forms.base import (FILTROS_TELEFONE, FILTROS_TEXTO, FormularioBase, InteiroField, MoedaField,
                             Obrigatorio, email_opcional, telefone_opcional)
 from app.models.dominios import Grupo, StatusFornecedor
 from app.services.mensagens import mensagem
+from app.services.prazos import CORES
 
 
 def _inteiro_ou_none(valor):
@@ -31,7 +32,11 @@ class CasamentoForm(FormularioBase):
 class CategoriaForm(FormularioBase):
     nome = StringField("Nome da categoria", validators=[Obrigatorio(), Length(max=60)])
     valor_planejado = MoedaField("Valor planejado (R$)", validators=[Optional()],
-                                 description="Pode ser zero; deixe em branco se ainda não sabe.")
+                                 description="Pode ficar em branco enquanto o orçamento estiver a definir.")
+    definir_ate = DateField("Definir até", validators=[Optional()],
+                            description="Data limite para fechar o fornecedor desta categoria.")
+    cor = RadioField("Cor da linha", choices=[("", "Sem cor")] + [(k, v[0]) for k, v in CORES.items()],
+                     default="", validators=[Optional()], validate_choice=False)
 
 
 class FornecedorForm(FormularioBase):
