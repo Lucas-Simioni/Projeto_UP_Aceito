@@ -11,6 +11,7 @@ import {
   Points, Scene, ShaderMaterial, WebGLRenderer,
 } from "three";
 import { criarAquarela } from "./aquarela.js";
+import { criarFio } from "./fio.js";
 
 const CHAVE_RELOGIO = "aceito:cena:inicio";
 
@@ -189,7 +190,7 @@ function relogioDaSessao() {
 /** Cria a cena no canvas. Devolve null se o aparelho não tiver WebGL. */
 const MODOS = {
   // telas de entrar / criar conta: peça grande, poeira no ar
-  acesso: { aquarela: true, total: [36000, 24000], fracao: 0.84, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
+  acesso: { aquarela: true, fio: true, total: [36000, 24000], fracao: 0.84, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
   // convite do painel: só as alianças, pequenas, quase sem poeira
   convite: { total: [14000, 8000], fracao: 0.93, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
 };
@@ -232,6 +233,9 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
   // Telas de acesso: a aquarela é desenhada antes, no mesmo canvas, e as alianças por cima.
   const fundo = cfg.aquarela ? criarAquarela(compacto) : null;
   if (fundo) renderer.autoClear = false;
+  // Fio dourado em 3D, que atravessa a primeira aliança (ver fio.js).
+  const fio = cfg.fio ? criarFio() : null;
+  if (fio) cena.add(fio.fio);
   pontos.frustumCulled = false;
   cena.add(pontos);
 
@@ -271,6 +275,18 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
   }
 
   function renderizar() {
+    if (fio) {
+      // mesma inclinação e posição que o shader das alianças aplica (giro = rotY · rotX, depois uDesloc)
+      const t = uniforms.uTempo.value, pt = uniforms.uPonteiro.value, d = uniforms.uDesloc.value;
+      const prog = uniforms.uProgresso.value;
+      fio.fio.rotation.set(0.42 - pt.y * 0.16, -0.42 + pt.x * 0.22 + Math.sin(t * 0.05) * 0.06, 0, "YXZ");
+      fio.fio.position.set(d.x * prog, d.y * prog, d.z * prog);
+      fio.uniforms.uProgresso.value = prog;
+      fio.uniforms.uTempo.value = t;
+      fio.fio.updateMatrixWorld();
+      fio.uniforms.uCamera.value.copy(camera.position);
+      fio.fio.worldToLocal(fio.uniforms.uCamera.value);
+    }
     if (fundo) {
       fundo.uniforms.uTempo.value = uniforms.uTempo.value;
       renderer.clear();

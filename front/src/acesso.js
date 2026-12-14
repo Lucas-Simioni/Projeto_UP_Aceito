@@ -18,13 +18,18 @@ function primeiraVisitaDaSessao() {
 
 /** Separa a marca em letras para a entrada; leitores de tela continuam lendo a palavra inteira. */
 function letras(el) {
-  const texto = el.textContent;
-  el.setAttribute("aria-label", texto.trim());
+  if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent.trim());
   const pedacos = [];
   el.childNodes.forEach((no) => pedacos.push(no));
   el.textContent = "";
   const spans = [];
   pedacos.forEach((no) => {
+    // Elementos marcados com data-intacto (a exclamação em SVG) entram inteiros, como uma "letra".
+    if (no.nodeType === 1 && no.hasAttribute("data-intacto")) {
+      el.appendChild(no);
+      spans.push(no);
+      return;
+    }
     const destino = no.nodeType === 1 ? no.cloneNode(false) : null;
     for (const ch of no.textContent) {
       const s = document.createElement("span");
