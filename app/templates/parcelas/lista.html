@@ -9,6 +9,7 @@
     <p>Todos os vencimentos, do mais próximo ao mais distante.</p>
   </div>
   <div class="acoes">
+    {% with visao='lista' %}{% include 'parcelas/_visao.html' %}{% endwith %}
     <a class="botao botao-secundario" href="{{ url_for('parcelas.exportar', filtro=filtro) }}">{{ m.icone('baixar') }}Exportar CSV</a>
   </div>
 </div>

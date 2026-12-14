@@ -3,7 +3,8 @@ from flask import Blueprint, Response, flash, g, redirect, render_template, requ
 
 from app.controllers.comum import casamento_obrigatorio, destino_seguro, obter_parcela
 from app.forms import AcaoForm, PagamentoForm
-from app.services import datas, exportacao
+from app.services import calendario, datas, exportacao
+from app.services import categorias as servico_categorias
 from app.services import despesas as servico
 from app.services.erros import RegraNegocioErro
 from app.services.mensagens import mensagem
@@ -31,6 +32,20 @@ def lista():
     return render_template("parcelas/lista.html", parcelas=parcelas, filtro=filtro, contagens=contagens,
                            filtros=FiltroParcela.ROTULOS, hoje=hoje, casamento=g.casamento,
                            form_pagamento=PagamentoForm(data_pagamento=hoje))
+
+
+@bp.route("/calendario")
+@casamento_obrigatorio
+def calendario_mes():
+    """Parcelas e prazos de definição num calendário mensal (?mes=2027-02)."""
+    hoje = datas.hoje()
+    ano, mes = calendario.ler_mes(request.args.get("mes"), hoje)
+    parcelas = servico.listar_parcelas(g.casamento)
+    categorias = servico_categorias.carregar_categorias(g.casamento)
+    mes_montado = calendario.montar_mes(ano, mes, parcelas, categorias, hoje)
+    return render_template("parcelas/calendario.html", mes=mes_montado, dias_semana=calendario.DIAS_CURTOS,
+                           hoje=hoje, casamento=g.casamento, form_pagamento=PagamentoForm(data_pagamento=hoje),
+                           mes_atual=f"{hoje.year:04d}-{hoje.month:02d}")
 
 
 @bp.route("/<int:parcela_id>/pagar", methods=["GET", "POST"])
