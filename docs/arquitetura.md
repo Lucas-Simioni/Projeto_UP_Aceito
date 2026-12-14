@@ -97,7 +97,7 @@ No SQLite (desenvolvimento e testes), `PRAGMA foreign_keys=ON` é ligado em cada
 
 O app inteiro usa a identidade **serenity**. O azul é a cor da interface (botões, links, foco, gráfico, barras), e o
 **quartzo-rosa**, par clássico do serenity, fica reservado ao que é do casal: o convite do painel, a contagem regressiva
-e a segunda aliança da cena 3D. A planilha é azul; o casamento é azul e rosa.
+e a contagem regressiva. As alianças da cena 3D são de ouro, em dois tons, em qualquer tema.
 
 ### Paleta
 
@@ -107,7 +107,7 @@ e a segunda aliança da cena 3D. A planilha é azul; o casamento é azul e rosa.
 | Serenity (`--serenity`) | #92A8D1 | cena, fios, início do degradê das barras | decorativo (2,2:1), nunca texto |
 | Serenity médio | #7186B0 | ícones, bordas de campo | 3,4:1 (WCAG 1.4.11) |
 | Serenity claro / suave | #E3EAF5 / #EEF2F9 | destaque "Ainda posso gastar", hover, planejado no gráfico | — |
-| Quartzo-rosa (`--quartzo`) | #F7CAC9 | brilho de fundo do convite, segunda aliança | decorativo |
+| Quartzo-rosa (`--quartzo`) | #F7CAC9 | brilho de fundo do convite | decorativo |
 | Rosa antigo (`--rosa`) | #A2556A | contagem regressiva, ícones do convite | 5,2:1 no branco |
 | Céu (fundo) | #F2F5FA | fundo da página | — |
 | Tinta | #1E2A44 | texto | 13:1 no céu |
@@ -136,7 +136,7 @@ orçamento é **laranja queimado** (`--estouro`). Categoria sem valor planejado 
 | Extrato (painel, orçamento, convidados) | os valores contam até o número final quando aparecem | GSAP + ScrollTrigger |
 | Barras de orçamento | se desenham ao entrar na tela | GSAP + ScrollTrigger |
 | Gráfico | barras crescem em sequência | Chart.js |
-| Convite do painel | duas alianças de partículas (serenity e quartzo), formadas uma vez por sessão | three.js, carregado só no painel |
+| Convite do painel | duas alianças de ouro em partículas, formadas uma vez por sessão | three.js, carregado só no painel |
 
 Regras: nada anima com "reduzir movimento" ligado; a cena para quando sai da tela ou a aba fica escondida;
 leitores de tela ouvem o valor final, não a contagem. O JavaScript é dividido em partes (`front/` → `app/static/js/`):
@@ -187,5 +187,5 @@ No celular a grade vira agenda com os dias que têm alguma coisa. Sem mudança n
 
 **Temas do casal** (`casamento.tema`, `app/services/temas.py`): 6 paletas prontas (Serenity, Rosé, Lavanda, Sálvia,
 Champanhe, Marinho). Cada uma troca só as variáveis de cor de `app.css` por um `<style>` no `<head>`; gráfico, aquarela
-e alianças do convite leem essas variáveis. Vermelho de atraso, laranja de estouro e dourado não mudam. O contraste de
+leem essas variáveis. Vermelho de atraso, laranja de estouro, dourado e as alianças de ouro não mudam. O contraste de
 todas as paletas é conferido em teste (`tests/integration/test_temas.py`). As telas de acesso mantêm a marca serenity.

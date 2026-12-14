@@ -28,7 +28,7 @@ const VERTEX = /* glsl */ `
 
   varying float vTom;
   varying float vAlfa;
-  varying float vAnel;        // 0 = aliança serenity, 1 = aliança quartzo-rosa, -1 = poeira
+  varying float vAnel;        // 0 = primeira aliança (ouro amarelo), 1 = segunda (ouro mais quente), -1 = poeira
 
   const float RAIO = 1.0;
 
@@ -81,7 +81,7 @@ const VERTEX = /* glsl */ `
     gl_PointSize = aSorte.x * uEscalaPx / profundidade;
     vTom = aSorte.w;
     vAnel = aTipo > .5 ? aDeslize.x : -1.;
-    vAlfa = (aTipo > .5 ? .85 : .32) * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
+    vAlfa = (aTipo > .5 ? .95 : .32) * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
   }
 `;
 
@@ -104,7 +104,7 @@ const FRAGMENT = /* glsl */ `
     float halo = smoothstep(.5, .1, d) * .45;
     vec3 cor = vTom < .55 ? mix(uCorPerola, uCorSerenity, vTom / .55)
                           : mix(uCorSerenity, uCorNoite, (vTom - .55) / .45);
-    // A segunda aliança é quartzo-rosa: as duas cores do casal, entrelaçadas.
+    // A segunda aliança usa a segunda paleta (ouro mais quente), para as duas se distinguirem.
     if (vAnel > .5) {
       cor = vTom < .55 ? mix(uCorPerola, uCorQuartzo, vTom / .55)
                        : mix(uCorQuartzo, uCorRosa, (vTom - .55) / .45);
@@ -177,7 +177,7 @@ const MODOS = {
   // telas de entrar / criar conta: peça grande, poeira no ar
   acesso: { aquarela: true, total: [14000, 7000], fracao: 0.74, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
   // convite do painel: só as alianças, pequenas, quase sem poeira
-  convite: { coresDoTema: true, total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
+  convite: { total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
 };
 
 export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
@@ -202,21 +202,14 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     uEscalaPx: { value: 1 },
     uPonteiro: { value: { x: 0, y: 0 } },
     uDesloc: { value: { x: 0, y: 0, z: 0 } },
-    uCorPerola: { value: new Color("#ffffff") },
-    uCorSerenity: { value: new Color("#92a8d1") },
-    uCorNoite: { value: new Color("#3f578a") },
-    uCorQuartzo: { value: new Color("#efbcc0") },
-    uCorRosa: { value: new Color("#c07a8b") },
+    // Alianças de ouro: as duas em dourado, uma em ouro amarelo e a outra um tom mais quente,
+    // para se distinguirem. Do brilho (quase branco) ao ouro velho nas partes escuras.
+    uCorPerola: { value: new Color("#fff6e0") },
+    uCorSerenity: { value: new Color("#e3c274") },
+    uCorNoite: { value: new Color("#a5792b") },
+    uCorQuartzo: { value: new Color("#e8c27a") },
+    uCorRosa: { value: new Color("#a87436") },
   };
-  if (cfg.coresDoTema) {
-    // Convite do painel: as alianças usam as cores do tema do casal.
-    const css = getComputedStyle(document.documentElement);
-    const ler = (nome) => css.getPropertyValue(nome).trim();
-    if (ler("--serenity")) uniforms.uCorSerenity.value.set(ler("--serenity"));
-    if (ler("--azul")) uniforms.uCorNoite.value.set(ler("--azul"));
-    if (ler("--quartzo")) uniforms.uCorQuartzo.value.set(ler("--quartzo"));
-    if (ler("--rosa")) uniforms.uCorRosa.value.set(ler("--rosa")).lerp(new Color("#ffffff"), 0.25);
-  }
   const material = new ShaderMaterial({
     vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms,
     transparent: true, depthWrite: false, blending: NormalBlending, // fundo claro: somar cores estouraria para branco
