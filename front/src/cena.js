@@ -1,4 +1,7 @@
-/* Cena das telas de acesso: duas alianças entrelaçadas feitas de poeira de luz.
+/* Cena das telas de acesso, feita de poeira de ouro. Dois modos, que se revezam a cada visita:
+ *   - alianças: duas alianças entrelaçadas;
+ *   - solitário: um anel de noivado com um diamante de pontos brancos que cintilam (mais perto do
+ *     mouse, mais brilho).
  *
  * - As partículas das alianças correm devagar ao longo do aro; o resto é poeira solta no ar.
  * - Na primeira visita da sessão a poeira, espalhada, se junta e forma as alianças (uProgresso 0 → 1).
@@ -21,15 +24,19 @@ const VERTEX = /* glsl */ `
   uniform float uEscalaPx;
   uniform vec2 uPonteiro;
   uniform vec3 uDesloc;     // posição da peça na tela (desktop: acima da assinatura)
+  uniform float uModo;      // 0 = duas alianças, 1 = solitário (um anel só, centrado)
+  uniform float uEscala;    // tamanho da peça (o solitário é um pouco menor, para a pedra caber)
+  uniform vec2 uMouse;      // mouse em coordenadas do canvas (-1 a 1); longe = (9, 9)
 
   attribute vec3 aInicio;     // posição espalhada (antes de formar)
   attribute vec3 aDeslize;    // aro: (aliança 0/1, ângulo, raio do tubo) · poeira: posição no ar
   attribute vec4 aSorte;      // x: tamanho, y: fase, z: atraso, w: tom
-  attribute float aTipo;      // 0 = poeira, 1 = aliança
+  attribute float aTipo;      // 0 = poeira, 1 = aro, 2 = diamante, 3 = garras do solitário
 
   varying float vTom;
   varying float vAlfa;
-  varying float vAnel;        // 0 = primeira aliança (ouro amarelo), 1 = segunda (ouro mais quente), -1 = poeira
+  varying float vAnel;        // 0 = ouro amarelo, 1 = ouro mais quente, 2 = diamante, -1 = poeira
+  varying float vCintila;     // brilho do diamante (0 a 1)
 
   const float RAIO = 1.0;
   const float ESPESSURA = .03;   // do lado de dentro ao de fora do aro
@@ -41,8 +48,12 @@ const VERTEX = /* glsl */ `
   vec3 posicaoNaAlianca(float qual, float angulo, vec3 tubo) {
     // As duas alianças ficam em planos perpendiculares e passam uma por dentro da outra.
     float sentido = qual < .5 ? 1. : -1.;
-    float a = angulo + uTempo * .07 * sentido;
+    float a = angulo + uTempo * .07 * sentido * (1. - uModo);
     vec3 p = vec3(cos(a) * (RAIO + tubo.x), sin(a) * (RAIO + tubo.x), tubo.y);
+    if (uModo > .5) {
+      // solitário: um anel só, no centro, parado (a luz é que corre); o aro afina perto da pedra
+      return p;
+    }
     if (qual < .5) {
       p.x -= .52;
     } else {
@@ -55,7 +66,11 @@ const VERTEX = /* glsl */ `
   void main() {
     vec3 destino;
     float tomAnel = aSorte.w;
-    if (aTipo > .5) {
+    if (aTipo > 1.5) {
+      // diamante e garras: posições fixas, já montadas no JavaScript
+      destino = aDeslize;
+      if (aTipo > 2.5) tomAnel = .45 + (aSorte.w - .5) * .3;
+    } else if (aTipo > .5) {
       // Seção da aliança: uma faixa larga e fina (aDeslize.z = posição na espessura, de -1 a 1;
       // acima de 1 em módulo, poeira solta em volta). A posição na largura sai de aSorte.y.
       float solta = step(1., abs(aDeslize.z));
@@ -66,8 +81,9 @@ const VERTEX = /* glsl */ `
       destino += .006 * vec3(sin(uTempo * .9 + aSorte.y * 40.), cos(uTempo * .7 + aSorte.y * 30.), 0.);
       // Luz de cima à esquerda: o lado iluminado do aro brilha, o outro fica em ouro velho;
       // as bordas da faixa pegam mais luz, como o bisel de uma aliança.
-      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.);
-      float luz = .5 + .5 * cos(a - 2.2);
+      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.) * (1. - uModo);
+      // no solitário a luz corre devagar pelo aro, como quem gira o anel na mão
+      float luz = .5 + .5 * cos(a - 2.2 + uModo * uTempo * .25);
       float bisel = smoothstep(.55, 1., abs(u));
       tomAnel = clamp(mix(.95, .42, luz) - bisel * .2 + (aSorte.w - .5) * .2 + solta * .1, .3, 1.);
     } else {
@@ -78,6 +94,8 @@ const VERTEX = /* glsl */ `
         cos(uTempo * .09 + aSorte.y * 7.) * .2
       );
     }
+
+    if (aTipo > .5) destino *= uEscala;
 
     // Cada partícula chega no seu tempo: a forma aparece aos poucos, não de uma vez.
     float p = clamp((uProgresso - aSorte.z * .45) / .55, 0., 1.);
@@ -93,10 +111,22 @@ const VERTEX = /* glsl */ `
 
     float profundidade = -mv.z;
     float brilho = .55 + .45 * sin(uTempo * (1.2 + aSorte.y * 2.) + aSorte.y * 60.);
-    gl_PointSize = aSorte.x * uEscalaPx / profundidade;
+    // Diamante: cada ponto pisca no seu ritmo; perto do mouse pisca mais e mais forte.
+    float cintila = 0.;
+    if (aTipo > 1.5 && aTipo < 2.5) {
+      vec2 tela = gl_Position.xy / gl_Position.w;
+      float perto = 1. - smoothstep(.0, .32, distance(tela, uMouse));
+      float faisca = step(.93, fract(aSorte.y * 31.7));  // só 1 em cada 14 pontos vira faísca
+      // perto do mouse as faíscas acendem mais vezes (o pisca fica mais "largo") e mais fortes
+      float piscaPerto = pow(.5 + .5 * sin(uTempo * (2.5 + aSorte.y * 5.) + aSorte.y * 90.), mix(10., 3., perto));
+      cintila = clamp(piscaPerto * faisca * (.7 + perto * .6), 0., 1.);
+    }
+    vCintila = cintila;
+    gl_PointSize = aSorte.x * uEscalaPx / profundidade * (1. + cintila * 4.);
     vTom = tomAnel;
-    vAnel = aTipo > .5 ? aDeslize.x : -1.;
-    vAlfa = (aTipo > .5 ? .95 : .32) * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
+    vAnel = aTipo > 2.5 ? 0. : aTipo > 1.5 ? 2. : aTipo > .5 ? aDeslize.x : -1.;
+    float alfaBase = aTipo > 1.5 ? (aTipo > 2.5 ? .9 : .7) : aTipo > .5 ? .95 : .32;
+    vAlfa = alfaBase * mix(.75, 1., brilho) * smoothstep(9., 3.5, profundidade) * mix(.35, 1., p);
   }
 `;
 
@@ -109,6 +139,7 @@ const FRAGMENT = /* glsl */ `
   varying float vTom;
   varying float vAlfa;
   varying float vAnel;
+  varying float vCintila;
 
   void main() {
     vec2 c = gl_PointCoord - .5;
@@ -120,11 +151,24 @@ const FRAGMENT = /* glsl */ `
     vec3 cor = vTom < .55 ? mix(uCorPerola, uCorSerenity, vTom / .55)
                           : mix(uCorSerenity, uCorNoite, (vTom - .55) / .45);
     // A segunda aliança usa a segunda paleta (ouro mais quente), para as duas se distinguirem.
-    if (vAnel > .5) {
+    if (vAnel > .5 && vAnel < 1.5) {
       cor = vTom < .55 ? mix(uCorPerola, uCorQuartzo, vTom / .55)
                        : mix(uCorQuartzo, uCorRosa, (vTom - .55) / .45);
     }
-    gl_FragColor = vec4(cor, (nucleo + halo) * vAlfa);
+    float alfa = (nucleo + halo) * vAlfa;
+    if (vAnel > 1.5) {
+      // Diamante sobre papel claro: arestas em cinza-azulado (para a pedra aparecer), faces claras,
+      // e as faíscas em branco com uma estrela de quatro pontas e halo azulado.
+      cor = mix(vec3(.33, .40, .55), vec3(.80, .86, .95), vTom);
+      float estrela = max(smoothstep(.07, .0, abs(c.x)) * smoothstep(.5, .0, abs(c.y)),
+                          smoothstep(.07, .0, abs(c.y)) * smoothstep(.5, .0, abs(c.x)));
+      float faisca = vCintila * max(smoothstep(.18, .0, d), estrela);
+      // a faísca branca precisa de um contorno azulado para aparecer sobre o papel claro
+      cor = mix(vec3(.42, .55, .82), vec3(1.), clamp(faisca * 1.6, 0., 1.) * step(.01, vCintila)) * step(.01, vCintila)
+          + cor * (1. - step(.01, vCintila));
+      alfa = vCintila > .01 ? clamp(faisca + halo * vCintila * .35, 0., 1.) : alfa;
+    }
+    gl_FragColor = vec4(cor, alfa);
   }
 `;
 
@@ -134,8 +178,53 @@ function aleatorioNormal() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-function montarGeometria(total, fracaoAlianca) {
+// --------------------------------------------------------------------------- solitário
+
+const DIAMANTE = { culeta: 1.05, cintura: 1.33, mesa: 1.48, raio: 0.31, raioMesa: 0.18 };
+
+/** Um ponto do diamante (lapidação brilhante simplificada), com eixo em y, em cima do aro. */
+function pontoDoDiamante() {
+  const D = DIAMANTE, sorteio = Math.random(), ang = Math.random() * Math.PI * 2;
+  const em = (r, y, a = ang) => [r * Math.cos(a), y, r * Math.sin(a)];
+  if (sorteio < 0.32) {
+    // arestas (escuras): 16 do pavilhão, 8 da coroa, cintura e borda da mesa
+    const qual = Math.random();
+    if (qual < 0.45) {
+      const a = Math.floor(Math.random() * 16) * Math.PI / 8, t = Math.random();
+      return [em(D.raio * t, D.culeta + (D.cintura - D.culeta) * t, a), Math.random() * 0.22];
+    }
+    if (qual < 0.75) {
+      const k = Math.floor(Math.random() * 8), t = Math.random();
+      const a = k * Math.PI / 4 + (Math.PI / 8) * (1 - t);
+      return [em(D.raioMesa + (D.raio - D.raioMesa) * t, D.mesa - (D.mesa - D.cintura) * t, a), Math.random() * 0.22];
+    }
+    if (qual < 0.9) return [em(D.raio, D.cintura), Math.random() * 0.2];
+    return [em(D.raioMesa, D.mesa), Math.random() * 0.2];
+  }
+  if (sorteio < 0.62) {
+    const t = Math.sqrt(Math.random());  // pavilhão (cone até a culeta)
+    return [em(D.raio * t, D.culeta + (D.cintura - D.culeta) * t), 0.45 + Math.random() * 0.4];
+  }
+  if (sorteio < 0.86) {
+    const t = Math.random();             // coroa (tronco de cone até a mesa)
+    return [em(D.raio - (D.raio - D.raioMesa) * t, D.cintura + (D.mesa - D.cintura) * t), 0.6 + Math.random() * 0.4];
+  }
+  return [em(D.raioMesa * Math.sqrt(Math.random()), D.mesa), 0.75 + Math.random() * 0.25];  // mesa
+}
+
+/** Garras: quatro hastes curtas de ouro que sobem do aro e prendem a pedra logo acima da cintura. */
+function pontoDasGarras() {
+  const k = Math.floor(Math.random() * 4), a = Math.PI / 4 + k * Math.PI / 2, t = Math.random();
+  const r = 0.05 + (DIAMANTE.raio + 0.006 - 0.05) * Math.pow(t, 0.6);
+  const y = 1.02 + (DIAMANTE.cintura + 0.03 - 1.02) * t;
+  const j = () => (Math.random() - 0.5) * 0.009;
+  return [r * Math.cos(a) + j(), y + j(), r * Math.sin(a) + j()];
+}
+
+function montarGeometria(total, fracaoAlianca, solitario = false) {
   const naAlianca = Math.floor(total * fracaoAlianca);
+  const naPedra = solitario ? Math.floor(total * 0.2) : 0;
+  const nasGarras = solitario ? Math.floor(total * 0.012) : 0;
   const inicio = new Float32Array(total * 3);
   const deslize = new Float32Array(total * 3);
   const sorte = new Float32Array(total * 4);
@@ -146,12 +235,28 @@ function montarGeometria(total, fracaoAlianca) {
     const r = 3 + Math.random() * 3.5, t = Math.random() * Math.PI * 2, f = Math.acos(2 * Math.random() - 1);
     inicio.set([r * Math.sin(f) * Math.cos(t) * 1.4, r * Math.cos(f) * .8, r * Math.sin(f) * Math.sin(t) - 1], i * 3);
 
-    const ehAlianca = i < naAlianca;
+    if (i < naPedra + nasGarras) {
+      const pedra = i < naPedra;
+      let tom;
+      if (pedra) {
+        const [pos, tomPedra] = pontoDoDiamante();
+        deslize.set(pos, i * 3);
+        tom = tomPedra;
+      } else {
+        deslize.set(pontoDasGarras(), i * 3);
+        tom = Math.random();
+      }
+      tipo[i] = pedra ? 2 : 3;
+      sorte.set([pedra ? 1.1 + Math.random() * 0.7 : 1.2 + Math.random() * 0.5, Math.random(), Math.random(), tom], i * 4);
+      continue;
+    }
+
+    const ehAlianca = i < naPedra + nasGarras + naAlianca;
     tipo[i] = ehAlianca ? 1 : 0;
     if (ehAlianca) {
       // 92% formam a faixa da aliança; o resto é um brilho solto em volta (|z| > 1)
       const z = Math.random() < 0.92 ? Math.random() * 2 - 1 : (1.2 + Math.random() * 1.8) * (Math.random() < .5 ? -1 : 1);
-      deslize.set([i % 2, Math.random() * Math.PI * 2, z], i * 3);
+      deslize.set([solitario ? 0 : i % 2, Math.random() * Math.PI * 2, z], i * 3);
     } else {
       // poeira mais densa perto das alianças, rarefeita nas bordas
       const rr = 1.2 + Math.pow(Math.random(), 1.6) * 3.2, tt = Math.random() * Math.PI * 2;
@@ -162,7 +267,7 @@ function montarGeometria(total, fracaoAlianca) {
       (ehAlianca ? 2.0 : 2.2) * (grande ? 2.4 : 0.5 + Math.random() * 0.8),
       Math.random(),
       Math.random(),
-      // tom: aliança vai do serenity ao azul-noite; a poeira fica no pérola/serenity, quase sem escuros
+      // tom: do brilho ao ouro velho; a poeira fica nos tons claros
       ehAlianca ? 0.35 + Math.pow(Math.random(), 0.8) * 0.65 : Math.pow(Math.random(), 1.8) * 0.75,
     ], i * 4);
   }
@@ -187,6 +292,25 @@ function relogioDaSessao() {
   }
 }
 
+const CHAVE_VARIANTE = "aceito:cena:variante";
+const CHAVE_ULTIMA = "aceito:cena:ultima-variante";
+
+/** Alianças ou solitário: troca a cada visita (sessão nova) e fica igual durante a sessão,
+ *  para a cena não mudar ao passar de Entrar para Criar conta. */
+export function varianteDaVisita() {
+  try {
+    let v = sessionStorage.getItem(CHAVE_VARIANTE);
+    if (!v) {
+      v = localStorage.getItem(CHAVE_ULTIMA) === "aliancas" ? "solitario" : "aliancas";
+      sessionStorage.setItem(CHAVE_VARIANTE, v);
+      localStorage.setItem(CHAVE_ULTIMA, v);
+    }
+    return v;
+  } catch {
+    return "aliancas";
+  }
+}
+
 /** Cria a cena no canvas. Devolve null se o aparelho não tiver WebGL. */
 const MODOS = {
   // telas de entrar / criar conta: peça grande, poeira no ar
@@ -195,8 +319,9 @@ const MODOS = {
   convite: { total: [14000, 8000], fracao: 0.93, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
 };
 
-export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
+export function criarCena(canvas, { movimentoReduzido, modo = "acesso", variante = "aliancas" }) {
   const cfg = MODOS[modo];
+  const solitario = variante === "solitario";
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
@@ -217,6 +342,9 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     uEscalaPx: { value: 1 },
     uPonteiro: { value: { x: 0, y: 0 } },
     uDesloc: { value: { x: 0, y: 0, z: 0 } },
+    uModo: { value: solitario ? 1 : 0 },
+    uEscala: { value: solitario ? 0.8 : 1 },
+    uMouse: { value: { x: 9, y: 9 } },
     // Alianças de ouro: as duas em dourado, uma em ouro amarelo e a outra um tom mais quente,
     // para se distinguirem. Do brilho (quase branco) ao ouro velho nas partes escuras.
     uCorPerola: { value: new Color("#fff6e0") },
@@ -229,12 +357,12 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms,
     transparent: true, depthWrite: false, blending: NormalBlending, // fundo claro: somar cores estouraria para branco
   });
-  const pontos = new Points(montarGeometria(total, cfg.fracao), material);
+  const pontos = new Points(montarGeometria(total, solitario ? 0.6 : cfg.fracao, solitario), material);
   // Telas de acesso: a aquarela é desenhada antes, no mesmo canvas, e as alianças por cima.
   const fundo = cfg.aquarela ? criarAquarela(compacto) : null;
   if (fundo) renderer.autoClear = false;
   // Fio dourado em 3D, que atravessa a primeira aliança (ver fio.js).
-  const fio = cfg.fio ? criarFio() : null;
+  const fio = cfg.fio ? criarFio({ centroX: solitario ? 0 : -0.52, escala: solitario ? 0.8 : 1 }) : null;
   if (fio) cena.add(fio.fio);
   pontos.frustumCulled = false;
   cena.add(pontos);
@@ -250,7 +378,9 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     camera.position.z = cfg.distancia * Math.max(1, 1.25 / camera.aspect);
     camera.updateProjectionMatrix();
     // Desktop: alianças no terço de cima, sobre a assinatura. Celular: no alto da faixa da cena.
-    uniforms.uDesloc.value = cfg.desloc[compacto ? 1 : 0];
+    const desloc = cfg.desloc[compacto ? 1 : 0];
+    // o solitário é mais alto (a pedra fica em cima): desce um pouco para caber na tela
+    uniforms.uDesloc.value = solitario ? { x: desloc.x, y: desloc.y - (compacto ? 0.3 : 0.12), z: 0 } : desloc;
     uniforms.uEscalaPx.value = Math.max(h, 420) * dpr * 0.012;
     if (fundo) fundo.uniforms.uRes.value.set(w * dpr, h * dpr);
   }
@@ -263,6 +393,9 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     window.addEventListener("pointermove", (e) => {
       alvo.x = (e.clientX / window.innerWidth) * 2 - 1;
       alvo.y = (e.clientY / window.innerHeight) * 2 - 1;
+      // posição do mouse no canvas, para o diamante cintilar mais perto dele
+      const r = canvas.getBoundingClientRect();
+      uniforms.uMouse.value = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2 };
     }, { passive: true });
   }
 

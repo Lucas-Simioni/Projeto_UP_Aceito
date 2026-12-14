@@ -1,7 +1,7 @@
 /* Telas de acesso: coreografia de entrada (GSAP) e cena 3D (three.js).
  * Os formulários não dependem deste arquivo: ele só acrescenta movimento. */
 import { gsap } from "gsap";
-import { criarCena } from "./cena.js";
+import { criarCena, varianteDaVisita } from "./cena.js";
 
 const CHAVE_VISTA = "aceito:acesso:visto";
 const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -54,7 +54,10 @@ function iniciar() {
 
   let cena = null;
   if (canvas) {
-    cena = criarCena(canvas, { movimentoReduzido });
+    // Alianças numa visita, anel solitário na seguinte (?cena=solitario força uma delas, para testar)
+    const pedida = new URLSearchParams(location.search).get("cena");
+    const variante = pedida === "solitario" || pedida === "aliancas" ? pedida : varianteDaVisita();
+    cena = criarCena(canvas, { movimentoReduzido, variante });
     if (cena) {
       // espera um quadro desenhado antes de aparecer (evita piscar o canvas vazio)
       requestAnimationFrame(() => canvas.parentElement.classList.add("pronta"));

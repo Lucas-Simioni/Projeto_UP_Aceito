@@ -25,6 +25,7 @@ const FRAG = /* glsl */ `
   uniform float uProgresso;
   uniform float uTempo;
   uniform vec3 uCamera;   // posição da câmera no espaço da peça
+  uniform float uCentroX; // centro do anel que o fio atravessa
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vLocal;
@@ -35,7 +36,7 @@ const FRAG = /* glsl */ `
     vec3 dir = vLocal - uCamera;
     float t = -uCamera.z / dir.z;
     vec2 cruza = (uCamera + dir * t).xy;
-    float aro = abs(length(cruza - vec2(-.52, 0.)) - 1.);
+    float aro = abs(length(cruza - vec2(uCentroX, 0.)) - 1.);
     float atras = (1. - smoothstep(.04, .09, aro)) * smoothstep(-.03, -.1, vLocal.z) * step(0., t) * step(t, 1.);
     // desenha-se da esquerda para a direita; as pontas somem suavemente nas bordas da tela
     float feito = smoothstep(uProgresso * 1.08 - .04, uProgresso * 1.08 - .1, vUv.x);
@@ -50,23 +51,24 @@ const FRAG = /* glsl */ `
   }
 `;
 
-/** Curva em coordenadas da peça das alianças (aliança 1 centrada em x = -0,52, raio 1, no plano XY). */
-function curva() {
+/** Curva em coordenadas da peça (o anel atravessado está centrado em x = centroX, raio 1, no plano XY). */
+function curva(centroX) {
   const pontos = [];
   for (let i = 0; i <= 60; i++) {
     const x = -4.6 + (9.2 * i) / 60;
     const y = -0.22 + 0.42 * Math.sin(1.05 * x + 0.9) - 0.05 * x;
     // frente (z > 0) à esquerda do centro da aliança 1, atrás (z < 0) à direita
-    const z = 0.42 * Math.tanh(-(x + 0.52) * 2.2) - 0.08;
+    const z = 0.42 * Math.tanh(-(x - centroX) * 2.2) - 0.08;
     pontos.push(new Vector3(x, y, z));
   }
   return new CatmullRomCurve3(pontos);
 }
 
-export function criarFio() {
-  const uniforms = { uProgresso: { value: 1 }, uTempo: { value: 0 }, uCamera: { value: new Vector3() } };
+export function criarFio({ centroX = -0.52, escala = 1 } = {}) {
+  const uniforms = { uProgresso: { value: 1 }, uTempo: { value: 0 }, uCamera: { value: new Vector3() }, uCentroX: { value: centroX } };
   const material = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, depthWrite: true, transparent: true });
-  const fio = new Mesh(new TubeGeometry(curva(), 400, 0.0055, 8, false), material);
+  const fio = new Mesh(new TubeGeometry(curva(centroX), 400, 0.0055 / escala, 8, false), material);
+  fio.scale.setScalar(escala);
   fio.frustumCulled = false;
   fio.renderOrder = -1; // antes das partículas, para gravar a profundidade
   return { fio, uniforms };

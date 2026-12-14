@@ -189,3 +189,16 @@ No celular a grade vira agenda com os dias que têm alguma coisa. Sem mudança n
 Champanhe, Marinho). Cada uma troca só as variáveis de cor de `app.css` por um `<style>` no `<head>`; gráfico e aquarela
 leem essas variáveis. Vermelho de atraso, laranja de estouro, dourado e as alianças de ouro não mudam. O contraste de
 todas as paletas é conferido em teste (`tests/integration/test_temas.py`). As telas de acesso mantêm a marca serenity.
+
+## 10. Cena da tela de entrar
+
+Duas cenas em poeira de ouro, que se revezam a cada visita (`varianteDaVisita` em `front/src/cena.js`; a escolha fica
+igual durante a sessão para não trocar entre Entrar e Criar conta; `?cena=aliancas` ou `?cena=solitario` força uma delas):
+
+- **Alianças:** duas alianças entrelaçadas, como faixas de ouro com luz de cima à esquerda.
+- **Solitário:** um anel de noivado com diamante em lapidação brilhante simplificada (arestas em cinza-azulado para a pedra
+  aparecer no papel claro), quatro garras de ouro e faíscas brancas que acendem mais perto do mouse.
+
+O **fio dourado** (`front/src/fio.js`) é 3D, na mesma cena: passa pela frente de um lado do anel e por trás do outro. Onde
+fica atrás do aro, quase some (o raio da câmera até o fio é testado contra o plano do anel), porque a poeira de ouro sozinha
+é rala demais para esconder um fio contínuo.
