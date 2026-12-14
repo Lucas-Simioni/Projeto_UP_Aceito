@@ -177,7 +177,7 @@ const MODOS = {
   // telas de entrar / criar conta: peça grande, poeira no ar
   acesso: { aquarela: true, total: [14000, 7000], fracao: 0.74, distancia: 5.6, desloc: [{ x: 0.05, y: 0.42, z: 0 }, { x: 0, y: 0.85, z: 0 }] },
   // convite do painel: só as alianças, pequenas, quase sem poeira
-  convite: { total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
+  convite: { coresDoTema: true, total: [5200, 3600], fracao: 0.9, distancia: 4.3, desloc: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }] },
 };
 
 export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
@@ -208,6 +208,15 @@ export function criarCena(canvas, { movimentoReduzido, modo = "acesso" }) {
     uCorQuartzo: { value: new Color("#efbcc0") },
     uCorRosa: { value: new Color("#c07a8b") },
   };
+  if (cfg.coresDoTema) {
+    // Convite do painel: as alianças usam as cores do tema do casal.
+    const css = getComputedStyle(document.documentElement);
+    const ler = (nome) => css.getPropertyValue(nome).trim();
+    if (ler("--serenity")) uniforms.uCorSerenity.value.set(ler("--serenity"));
+    if (ler("--azul")) uniforms.uCorNoite.value.set(ler("--azul"));
+    if (ler("--quartzo")) uniforms.uCorQuartzo.value.set(ler("--quartzo"));
+    if (ler("--rosa")) uniforms.uCorRosa.value.set(ler("--rosa")).lerp(new Color("#ffffff"), 0.25);
+  }
   const material = new ShaderMaterial({
     vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms,
     transparent: true, depthWrite: false, blending: NormalBlending, // fundo claro: somar cores estouraria para branco

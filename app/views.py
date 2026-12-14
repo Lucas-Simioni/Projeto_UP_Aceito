@@ -83,6 +83,15 @@ def registrar_auxiliares_de_template(app: Flask) -> None:
     app.jinja_env.globals.update(mensagem=mensagem)
 
     @app.context_processor
+    def tema_do_casal():
+        # Telas do casal usam a paleta escolhida em Meu casamento; telas de acesso, a da marca.
+        from flask_login import current_user
+        from app.services import temas
+        casamento = getattr(current_user, "casamento", None) if current_user.is_authenticated else None
+        tema = temas.tema_do(casamento)
+        return {"tema_atual": tema, "tema_chave": temas.tema_valido(getattr(casamento, "tema", None))}
+
+    @app.context_processor
     def formulario_de_acao():
         # Um formulário só com CSRF, reaproveitado pelos botões Excluir / Estornar / RSVP.
         return {"form_acao": AcaoForm()}

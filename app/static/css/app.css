@@ -332,18 +332,19 @@ main { padding: 32px 0 72px; }
 
 /* ---------------------------------------------------------------- 6. painel: o convite
    O único lugar com quartzo-rosa e dourado juntos: é o casamento, não a planilha.
-   Moldura dupla de fio dourado, como convite impresso; aquarela no canto (img/aquarela-convite.svg)
+   Moldura dupla de fio dourado, como convite impresso; aquarela no canto (painel/_aquarela.html, nas cores do tema)
    e as duas alianças por cima. */
 
 .convite {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 40%); align-items: center; gap: 12px 32px;
   margin-bottom: 24px; padding: 44px 48px 40px;
-  background: var(--folha) url("../img/aquarela-convite.svg") right bottom / 70% auto no-repeat;
+  background: var(--folha);
   border: 1px solid var(--ouro-fio); border-radius: 3px;
   box-shadow: inset 0 0 0 7px var(--folha), inset 0 0 0 8px var(--ouro), var(--sombra-folha);
 }
 .convite-casal { grid-column: 1; }
+.convite-aquarela { position: absolute; right: 0; bottom: 0; width: 70%; height: 100%; z-index: -2; pointer-events: none; }
 .convite h1 { font-size: 3rem; line-height: 1.05; }
 .convite-data {
   margin: 18px 0 0; font-family: var(--fonte-titulo); font-variation-settings: "opsz" 18; font-weight: 500;
@@ -369,7 +370,8 @@ main { padding: 32px 0 72px; }
 .contagem-sem-numero { align-items: center; }
 
 @media (max-width: 760px) {
-  .convite { grid-template-columns: minmax(0, 1fr); padding: 34px 26px 30px; background-size: 130% auto; }
+  .convite { grid-template-columns: minmax(0, 1fr); padding: 34px 26px 30px; }
+  .convite-aquarela { width: 130%; opacity: .7; }
   .convite-cena { width: 62%; opacity: .45; inset: -14% -20% auto auto; height: 62%; }
   .convite h1 { font-size: 2.2rem; }
   .convite-data { font-size: 1.25rem; }
@@ -968,3 +970,32 @@ a.evento:hover { filter: brightness(.97); }
   .evento-titulo { display: none; }
   .calendario-grade td.dia { height: 96px; }
 }
+
+/* ---------------------------------------------------------------- 26. escolha de tema (Meu casamento) */
+
+.escolha-tema { border: 0; padding: 0; margin: 6px 0 22px; min-width: 0; }
+.escolha-tema legend { padding: 0; font-weight: 600; font-size: .92rem; }
+.escolha-tema .ajuda { display: block; margin: 2px 0 12px; }
+.temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tema {
+  position: relative; display: grid; gap: 2px; padding: 10px 10px 12px; cursor: pointer;
+  border: 1px solid var(--linho); border-radius: var(--raio-folha); background: var(--folha);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.tema:hover { border-color: var(--linho-forte); }
+.tema input { position: absolute; opacity: 0; pointer-events: none; }
+.tema-amostra {
+  position: relative; display: block; height: 58px; margin-bottom: 8px; overflow: hidden; border-radius: 4px;
+  background: radial-gradient(circle at 78% 70%, var(--t-casal) 0 18%, transparent 19%), var(--t-ceu);
+  border: 1px solid color-mix(in srgb, var(--t-deco) 40%, transparent);
+}
+.tema-faixa { position: absolute; left: 10px; top: 12px; width: 46%; height: 10px; border-radius: 3px; background: var(--t-principal); }
+.tema-pontos { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 5px; }
+.tema-pontos i { width: 14px; height: 14px; border-radius: 50%; background: var(--t-deco); }
+.tema-pontos i:nth-child(2) { background: var(--t-claro); border: 1px solid var(--t-deco); }
+.tema-pontos i:nth-child(3) { background: var(--ouro); }
+.tema-nome { font-weight: 600; }
+.tema-descricao { font-size: .8rem; color: var(--tinta-suave); }
+.tema:has(input:checked) { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
+.tema:has(input:checked) .tema-nome::after { content: " ✓"; color: var(--azul); }
+.tema:has(input:focus-visible) { outline: 2px solid var(--azul); outline-offset: 2px; }
