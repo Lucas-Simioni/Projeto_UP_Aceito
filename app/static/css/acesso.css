@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Aceito! — telas de acesso (entrar, criar conta, esqueci a senha)
+   Identidade serenity: céu claro, tinta azul-noite e uma cena 3D de duas alianças
+   feitas de poeira de luz. O resto do app continua em app.css.
+
+   Contrastes (WCAG 2.1): tinta #1E2A44 sobre céu 13:1 · texto suave #4F5D78 6:1 ·
+   botão branco sobre #3F578A 7,1:1 · borda de campo #7186B0 3,7:1 (1.4.11).
+   O serenity #92A8D1 é só da cena e dos fios: não passa AA como texto.
+   O quartzo-rosa aparece na segunda aliança da cena.
+   ========================================================================== */
+
+.tela-acesso {
+  /* Os tokens de cor vêm de app.css; aqui só o que é próprio destas telas. */
+  --largura-folha: clamp(400px, 34vw, 500px);
+  --fonte-marca: var(--fonte-titulo);
+  background: var(--ceu);
+  color: var(--tinta);
+}
+
+/* ---------------------------------------------------------------- composição */
+
+.acesso {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--largura-folha);
+  isolation: isolate;
+}
+
+/* Bruma por trás das alianças: dá às partículas claras algo em que aparecer.
+   Sem WebGL, é o que fica (e já basta como fundo). */
+.acesso-cena {
+  position: fixed;
+  inset: 0 var(--largura-folha) 0 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 46% 40% at 48% 38%, #d4ddef 0%, rgba(212, 221, 239, 0) 70%),
+    radial-gradient(ellipse 80% 70% at 30% 100%, #e6ebf5 0%, rgba(230, 235, 245, 0) 70%),
+    var(--ceu);
+}
+.acesso-cena canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
+.acesso-cena.pronta canvas { opacity: 1; }
+
+/* ---------------------------------------------------------------- assinatura (lado esquerdo) */
+
+.acesso-assinatura {
+  grid-column: 1;
+  align-self: end;
+  padding: 0 clamp(28px, 5vw, 80px) clamp(28px, 6vh, 64px);
+  pointer-events: none;
+  view-transition-name: acesso-assinatura;
+}
+.acesso-marca {
+  margin: 0;
+  font-family: var(--fonte-marca);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(4.5rem, 11vw, 10.5rem);
+  line-height: .86;
+  letter-spacing: -.035em;
+  color: var(--tinta);
+}
+/* A exclamação é o "sim": mais fina, no azul da cena, levemente inclinada como um traço de caneta. */
+.acesso-exclamacao {
+  display: inline-block;
+  margin-left: .02em;
+  color: #3f578a;
+  font-style: italic;
+  transform: translateY(-.02em);
+}
+.acesso-frase {
+  margin: 18px 0 0 .3em;
+  max-width: 34ch;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+/* ---------------------------------------------------------------- folha (formulário) */
+
+.acesso-folha {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  padding: 48px clamp(28px, 3.4vw, 56px);
+  background: rgba(255, 255, 255, .72);
+  border-left: 1px solid rgba(146, 168, 209, .45);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+  view-transition-name: acesso-folha;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .acesso-folha { background: rgba(255, 255, 255, .94); }
+}
+.acesso-folha-miolo { width: 100%; max-width: 380px; margin: 0 auto; }
+
+.acesso-folha h1 {
+  margin: 0;
+  font-family: var(--fonte-marca);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: 2.35rem;
+  line-height: 1.08;
+  letter-spacing: -.015em;
+  color: var(--tinta);
+}
+.acesso-intro { margin: 12px 0 30px; color: var(--tinta-suave); max-width: 34ch; }
+.acesso-intro strong { color: var(--tinta); font-weight: 600; overflow-wrap: anywhere; }
+.acesso-nota { margin: -14px 0 24px; color: var(--tinta-suave); font-size: .92rem; }
+.acesso-alternativa { margin: 26px 0 0; text-align: center; color: var(--tinta-suave); font-size: .94rem; }
+.acesso-folha .mensagens { margin-bottom: 22px; }
+
+/* campos */
+.tela-acesso input[type="text"], .tela-acesso input[type="email"], .tela-acesso input[type="password"] {
+  min-height: 48px;
+  background: rgba(255, 255, 255, .9);
+  transition: border-color .15s ease, box-shadow .2s ease;
+}
+.tela-acesso input:focus {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgba(146, 168, 209, .22);
+}
+.campo-rotulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.link-discreto { font-size: .86rem; font-weight: 500; color: var(--azul); }
+
+.campo-senha { position: relative; }
+.campo-senha input { padding-right: 104px; }
+.campo.com-erro .campo-senha input { padding-right: 103px; }
+.mostrar-senha {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 10px;
+  font: inherit; font-size: .84rem; font-weight: 600; color: var(--azul);
+  background: none; border: 0; border-radius: 8px; cursor: pointer;
+}
+.mostrar-senha:hover { background: var(--serenity-suave); }
+.mostrar-senha:focus-visible { outline: 2px solid var(--azul); outline-offset: 0; }
+.mostrar-senha .icone { width: 17px; height: 17px; }
+.mostrar-senha[aria-pressed="true"] .icone { opacity: .55; }
+.aviso-caps { font-size: .85rem; color: var(--atencao-texto); }
+
+.tela-acesso .caixa-checagem { margin: 2px 0 22px; color: var(--tinta-suave); cursor: pointer; }
+.tela-acesso .caixa-checagem input { accent-color: var(--azul); }
+.tela-acesso .botao { min-height: 50px; border-radius: 12px; font-size: 1rem; letter-spacing: .005em; }
+.tela-acesso .botao-primario { box-shadow: 0 10px 24px -12px rgba(63, 87, 138, .75); transition: background .15s ease, transform .15s ease, box-shadow .2s ease; }
+.tela-acesso .botao-primario:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(63, 87, 138, .8); }
+.tela-acesso .botao-primario:active { transform: none; }
+.tela-acesso .botao-secundario { border-color: var(--linho); }
+.tela-acesso .regras-senha { margin-top: 2px; }
+
+/* ---------------------------------------------------------------- celular e tablet */
+
+@media (max-width: 900px) {
+  .tela-acesso { --largura-folha: 100%; }
+  .acesso { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .acesso-cena { inset: 0 0 auto 0; height: 46svh; }
+  .acesso-assinatura {
+    grid-row: 1;
+    min-height: 40svh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 24px 24px 28px;
+  }
+  .acesso-marca { font-size: clamp(3.6rem, 19vw, 6rem); }
+  .acesso-frase { margin-top: 10px; font-size: .95rem; }
+  .acesso-folha {
+    grid-column: 1; grid-row: 2;
+    align-items: flex-start;
+    padding: 32px 22px 40px;
+    border-left: 0;
+    border-top: 1px solid rgba(146, 168, 209, .45);
+    border-radius: 24px 24px 0 0;
+    background: rgba(255, 255, 255, .86);
+  }
+  .acesso-folha h1 { font-size: 2rem; }
+}
+
+/* ---------------------------------------------------------------- transições entre telas
+   Entrar ↔ criar conta ↔ esqueci a senha: a folha se reorganiza em vez de piscar.
+   Só em navegadores com View Transitions entre documentos; nos outros, troca normal. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition-group(acesso-folha) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  ::view-transition-old(acesso-folha) { animation: folha-sai .22s cubic-bezier(.4, 0, 1, 1) both; }
+  ::view-transition-new(acesso-folha) { animation: folha-entra .46s cubic-bezier(.2, .8, .2, 1) .08s both; }
+  ::view-transition-group(acesso-assinatura) { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+}
+@keyframes folha-sai { to { opacity: 0; transform: translateY(-8px); filter: blur(4px); } }
+@keyframes folha-entra { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
+
+/* Antes da coreografia de entrada rodar (primeira visita), o JS marca .intro.
+   Sem JS ou com movimento reduzido, nada fica escondido. */
+.intro [data-marca], .intro [data-frase], .intro .acesso-folha-miolo > * { visibility: hidden; }
+.acesso-alternativa-junta { margin-top: 10px; }

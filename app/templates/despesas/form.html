@@ -50,7 +50,7 @@
     <div class="cartao-cabecalho"><h2 id="titulo-previa">Parcelas calculadas</h2></div>
     <div data-previa-conteudo>
       {% if despesa %}
-        <ul class="previa-lista">
+        <ul class="previa-lista" data-lenis-prevent>
           {% for p in despesa.parcelas %}
             <li class="{{ 'apos' if p.data_vencimento > despesa.categoria.casamento.data_casamento }}"><span>{{ p.numero }}ª · {{ p.data_vencimento|data_br }}</span><strong>{{ p.valor|moeda }}</strong></li>
           {% endfor %}

@@ -79,8 +79,17 @@ def _configurar_login(app: Flask) -> None:
     login_manager.session_protection = "basic"
 
     @login_manager.user_loader
-    def carregar_usuario(usuario_id: str):
-        return db.session.get(Usuario, int(usuario_id))
+    def carregar_usuario(identificador: str):
+        from app.services.contas import impressao_da_senha
+
+        id_texto, _, impressao = identificador.partition(".")
+        if not id_texto.isdigit():
+            return None
+        usuario = db.session.get(Usuario, int(id_texto))
+        # Sessão criada antes de uma troca de senha deixa de valer.
+        if usuario is None or impressao != impressao_da_senha(usuario):
+            return None
+        return usuario
 
 
 def _registrar_blueprints(app: Flask) -> None:

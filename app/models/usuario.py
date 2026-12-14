@@ -24,5 +24,11 @@ class Usuario(UserMixin, db.Model):
     def verificar_senha(self, senha: str) -> bool:
         return check_password_hash(self.senha_hash, senha)
 
+    def get_id(self) -> str:
+        """Identificador gravado na sessão: id + resumo da senha. Trocar a senha encerra
+        as sessões abertas em outros aparelhos (inclusive as de "manter conectado")."""
+        from app.services.contas import impressao_da_senha
+        return f"{self.id}.{impressao_da_senha(self)}"
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Usuario {self.id} {self.email}>"

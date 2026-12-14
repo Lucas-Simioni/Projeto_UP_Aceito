@@ -136,6 +136,33 @@
     });
   });
 
+  /* ---------------------------------------------------------------- mostrar senha e Caps Lock */
+  $$("[data-mostrar-senha]").forEach((botao) => {
+    const campo = document.getElementById(botao.getAttribute("aria-controls"));
+    if (!campo) return;
+    botao.hidden = false; // sem JavaScript o botão não teria função, então só aparece com ele
+    const texto = $("span", botao);
+    botao.addEventListener("click", () => {
+      const mostrando = campo.type === "password";
+      campo.type = mostrando ? "text" : "password";
+      botao.setAttribute("aria-pressed", String(mostrando));
+      texto.textContent = mostrando ? "Ocultar" : "Mostrar";
+      campo.focus({ preventScroll: true });
+    });
+    // Ao enviar, volta a ser campo de senha (o navegador não guarda o texto no histórico de formulários).
+    campo.form && campo.form.addEventListener("submit", () => { campo.type = "password"; });
+  });
+  $$("[data-campo-senha]").forEach((campo) => {
+    const aviso = document.getElementById(campo.id + "-caps");
+    if (!aviso) return;
+    const conferir = (e) => {
+      if (typeof e.getModifierState === "function") aviso.hidden = !e.getModifierState("CapsLock");
+    };
+    campo.addEventListener("keydown", conferir);
+    campo.addEventListener("keyup", conferir);
+    campo.addEventListener("blur", () => { aviso.hidden = true; });
+  });
+
   /* ---------------------------------------------------------------- regras da senha (T02) */
   const campoSenha = $("input[data-senha]");
   if (campoSenha) {

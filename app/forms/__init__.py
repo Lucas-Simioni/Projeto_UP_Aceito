@@ -1,4 +1,4 @@
-from app.forms.auth import CriarContaForm, EntrarForm
+from app.forms.auth import CriarContaForm, EntrarForm, EsqueciSenhaForm, RedefinirSenhaForm
 from app.forms.cadastros import (
     AcaoForm,
     CasamentoForm,
@@ -17,6 +17,8 @@ __all__ = [
     "CriarContaForm",
     "DespesaForm",
     "EntrarForm",
+    "EsqueciSenhaForm",
     "FornecedorForm",
     "PagamentoForm",
+    "RedefinirSenhaForm",
 ]

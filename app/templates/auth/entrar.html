@@ -3,11 +3,13 @@
 {% block titulo %}Entrar{% endblock %}
 {% block conteudo %}
 <h1>Bem-vindos de volta</h1>
-<p>Entre para ver como está o planejamento do casamento.</p>
+<p class="acesso-intro">Entre para ver como está o planejamento do casamento.</p>
 <form method="post" novalidate>
   {{ form.csrf_token }}
   {{ m.campo(form.email, autocomplete='email', autofocus=True) }}
-  {{ m.campo(form.senha, autocomplete='current-password') }}
+  {% set link_esqueci %}<a class="link-discreto" href="{{ url_for('auth.esqueci_senha') }}">Esqueci a senha</a>{% endset %}
+  {{ m.campo_senha(form.senha, 'current-password', acao=link_esqueci) }}
+  <label class="caixa-checagem">{{ form.lembrar() }}<span>{{ form.lembrar.label.text }}</span></label>
   <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
 </form>
 <p class="acesso-alternativa">Ainda não tem conta? <a href="{{ url_for('auth.criar_conta') }}">Criar conta</a></p>
