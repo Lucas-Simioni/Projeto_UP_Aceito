@@ -83,6 +83,9 @@
 {%- endmacro %}
 
 {% macro progresso(resumo) -%}
+{% if resumo.situacao == 'Orçamento ainda a definir' %}
+<p class="progresso-a-definir">Orçamento ainda a definir</p>
+{% else %}
 {% set tom = resumo.situacao|tom %}
 {% set largura = [resumo.percentual or (100 if resumo.contratado > 0 else 0), 100]|min %}
 <div class="progresso">
@@ -91,10 +94,12 @@
     <div class="progresso-barra {{ tom }}" style="width: {{ largura }}%"></div>
   </div>
   <div class="progresso-legenda">
-    <span>{{ resumo.percentual ~ '%' if resumo.percentual is not none else 'Sem planejado' }}</span>
-    {{ selo(resumo.situacao) }}
+    <span>{{ resumo.percentual ~ '%' if resumo.percentual is not none else 'Sem valor planejado' }}</span>
+    {# “Dentro do planejado” é o normal: texto discreto, sem selo. Selo só quando pede atenção. #}
+    {% if tom == 'ok' %}<span class="progresso-ok">{{ resumo.situacao }}</span>{% else %}{{ selo(resumo.situacao) }}{% endif %}
   </div>
 </div>
+{% endif %}
 {%- endmacro %}
 
 {# Botão Pagar: abre a janela de pagamento (JS) ou, sem JS, a tela de pagamento. #}

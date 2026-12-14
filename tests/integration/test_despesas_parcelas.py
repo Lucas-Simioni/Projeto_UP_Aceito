@@ -58,7 +58,7 @@ def test_avisos_a01_a02_a03_apos_registrar(logado, casal):
     ), follow_redirects=True).get_data(as_text=True)
     assert "Buffet passou do planejado em R$ 69.000,00." in html
     assert "O total contratado passou do orçamento em R$ 10.000,00." in html
-    assert "2 parcela(s) vencem depois da data do casamento." in html
+    assert "2 parcelas vencem depois da data do casamento." in html
     assert db.session.scalar(db.select(db.func.count(Despesa.id))) == 1
 
 

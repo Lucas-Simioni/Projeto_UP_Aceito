@@ -54,7 +54,7 @@
 .acesso-marca {
   margin: 0;
   font-family: var(--fonte-marca);
-  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 40;   /* corte intermediário: fios finos ainda visíveis no tamanho gigante */
   font-weight: 400;
   font-size: clamp(4.5rem, 11vw, 10.5rem);
   line-height: .86;

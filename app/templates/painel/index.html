@@ -9,10 +9,9 @@
   <div class="convite-cena" aria-hidden="true"><canvas data-cena-convite></canvas></div>
   <div class="convite-casal">
     <h1>{{ casamento.nome_casal }}</h1>
-    <p class="convite-data">
-      <span>{{ m.icone('calendario', 'icone-pequeno') }}{{ casamento.data_casamento|data_br }}</span>
-      {% if casamento.local %}<span>{{ m.icone('local', 'icone-pequeno') }}{{ casamento.local }}</span>{% endif %}
-    </p>
+    {# Data por extenso, como num convite impresso; sem ícones. #}
+    <p class="convite-data"><time datetime="{{ casamento.data_casamento.isoformat() }}">{{ casamento.data_casamento|data_extenso }}</time></p>
+    {% if casamento.local %}<p class="convite-local">{{ casamento.local }}</p>{% endif %}
   </div>
   {% if p.dias_restantes > 0 %}
     <p class="contagem">
@@ -35,22 +34,22 @@
 
 <section class="extrato extrato-4" aria-label="Resumo financeiro">
   <div class="indicador">
-    <div class="indicador-rotulo">{{ m.icone('carteira', 'icone-pequeno') }}Orçamento</div>
+    <div class="indicador-rotulo">Orçamento</div>
     <div class="indicador-valor">{{ p.orcamento_total|moeda }}</div>
     <div class="indicador-detalhe">Planejado nas categorias: {{ p.total_planejado|moeda }}</div>
   </div>
   <div class="indicador">
-    <div class="indicador-rotulo">{{ m.icone('recibo', 'icone-pequeno') }}Contratado</div>
+    <div class="indicador-rotulo">Contratado</div>
     <div class="indicador-valor">{{ p.total_contratado|moeda }}</div>
     <div class="indicador-detalhe">Soma das despesas registradas</div>
   </div>
   <div class="indicador">
-    <div class="indicador-rotulo">{{ m.icone('check-circulo', 'icone-pequeno') }}Pago</div>
+    <div class="indicador-rotulo">Pago</div>
     <div class="indicador-valor">{{ p.total_pago|moeda }}</div>
     <div class="indicador-detalhe">Falta pagar {{ (p.total_contratado - p.total_pago)|moeda }}</div>
   </div>
   <div class="indicador indicador-destaque{% if p.saldo < 0 %} indicador-negativo{% endif %}">
-    <div class="indicador-rotulo">{{ m.icone('moeda', 'icone-pequeno') }}Ainda posso gastar</div>
+    <div class="indicador-rotulo">Ainda posso gastar</div>
     <div class="indicador-valor">{{ p.saldo|moeda }}</div>
     <div class="indicador-detalhe">Orçamento menos o contratado</div>
   </div>

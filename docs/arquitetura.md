@@ -111,7 +111,18 @@ e a segunda aliança da cena 3D. A planilha é azul; o casamento é azul e rosa.
 | Rosa antigo (`--rosa`) | #A2556A | contagem regressiva, ícones do convite | 5,2:1 no branco |
 | Céu (fundo) | #F2F5FA | fundo da página | — |
 | Tinta | #1E2A44 | texto | 13:1 no céu |
-| Situações | ok #2E7A55, atenção #B26A00, crítico #B3261E | barras e selos (textos em tons mais escuros) | selos ≥ 4,5:1 |
+| Fio dourado (`--ouro`) | #C4A46A | molduras, fios e respingos (convite, aquarela) | decorativo, nunca texto |
+| Situações | ok #2E7A55, atenção #B26A00, estouro #C2551F, crítico #B3261E | barras e selos (textos em tons mais escuros) | selos ≥ 4,5:1 |
+
+O **vermelho** é só para o que está atrasado (parcela vencida, prazo perdido). Passar do planejado ou do
+orçamento é **laranja queimado** (`--estouro`). Categoria sem valor planejado mostra "Orçamento ainda a definir".
+
+### Materiais (sem imagens de terceiros)
+- **Papel com damasco em alto-relevo** no fundo: `app/static/img/papel-damasco.svg`, gerado por `front/texturas/damasco.py`
+  (treliça em ogiva, pérolas e flor; luz e sombra deslocadas em 1 px).
+- **Aquarela com fio dourado** nas telas de acesso: shader WebGL em `front/src/aquarela.js`, desenhado no mesmo canvas das alianças.
+- **Aquarela do convite**: `app/static/img/aquarela-convite.svg` (formas borradas e deformadas por ruído em filtro SVG).
+- Cartões viraram **folhas** (raio 6 px, sombra mínima); o convite tem **moldura dupla de fio dourado**.
 
 ### Tipografia
 - **Bodoni Moda** (didone de alto contraste, como a gravação de um convite) nos títulos, na marca e na contagem.

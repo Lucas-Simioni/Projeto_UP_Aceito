@@ -20,9 +20,9 @@ MENSAGENS = {
     # Avisos
     "A01": "{categoria} passou do planejado em {valor}.",
     "A02": "O total contratado passou do orçamento em {valor}.",
-    "A03": "{n} parcela(s) vencem depois da data do casamento.",
+    "A03": "{n} parcelas vencem depois da data do casamento.",
     "A04": "A soma dos valores planejados ({valor}) é maior que o orçamento total ({orcamento}).",
-    "A05": "Você tem {n} parcela(s) atrasada(s).",
+    "A05": "Você tem {n} parcelas atrasadas.",
     # Sucessos
     "S01": "Salvo com sucesso.",
     "S02": "Pagamento registrado.",
@@ -33,8 +33,17 @@ MENSAGENS = {
 }
 
 
+# Formas no singular para mensagens com {n}: nada de “parcela(s)”.
+SINGULAR = {
+    "A03": "1 parcela vence depois da data do casamento.",
+    "A05": "Você tem 1 parcela atrasada.",
+}
+
+
 def mensagem(codigo: str, **valores) -> str:
     """Devolve o texto da mensagem com os campos {…} preenchidos."""
+    if valores.get("n") == 1 and codigo in SINGULAR:
+        return SINGULAR[codigo]
     return MENSAGENS[codigo].format(**valores)
 
 
