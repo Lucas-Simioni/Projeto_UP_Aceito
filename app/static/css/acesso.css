@@ -61,7 +61,7 @@
   letter-spacing: -.035em;
   color: var(--tinta);
 }
-/* A exclamação é o "sim": mais fina, no azul da cena, levemente inclinada como um traço de caneta. */
+/* A exclamação é o "sim": mais fina, no azul da marca, levemente inclinada como um traço de caneta. */
 .acesso-exclamacao {
   display: inline-block;
   margin-left: .02em;

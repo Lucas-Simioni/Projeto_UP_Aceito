@@ -1,7 +1,7 @@
 /* Telas de acesso: coreografia de entrada (GSAP) e cena 3D (three.js).
  * Os formulários não dependem deste arquivo: ele só acrescenta movimento. */
 import { gsap } from "gsap";
-import { criarCena } from "./cena.js";
+import { criarCena, varianteDaVisita } from "./cena.js";
 
 const CHAVE_VISTA = "aceito:acesso:visto";
 const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -18,13 +18,18 @@ function primeiraVisitaDaSessao() {
 
 /** Separa a marca em letras para a entrada; leitores de tela continuam lendo a palavra inteira. */
 function letras(el) {
-  const texto = el.textContent;
-  el.setAttribute("aria-label", texto.trim());
+  if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent.trim());
   const pedacos = [];
   el.childNodes.forEach((no) => pedacos.push(no));
   el.textContent = "";
   const spans = [];
   pedacos.forEach((no) => {
+    // Elementos marcados com data-intacto (a exclamação em SVG) entram inteiros, como uma "letra".
+    if (no.nodeType === 1 && no.hasAttribute("data-intacto")) {
+      el.appendChild(no);
+      spans.push(no);
+      return;
+    }
     const destino = no.nodeType === 1 ? no.cloneNode(false) : null;
     for (const ch of no.textContent) {
       const s = document.createElement("span");
@@ -49,7 +54,10 @@ function iniciar() {
 
   let cena = null;
   if (canvas) {
-    cena = criarCena(canvas, { movimentoReduzido });
+    // Alianças numa visita, anel solitário na seguinte (?cena=solitario força uma delas, para testar)
+    const pedida = new URLSearchParams(location.search).get("cena");
+    const variante = pedida === "solitario" || pedida === "aliancas" ? pedida : varianteDaVisita();
+    cena = criarCena(canvas, { movimentoReduzido, variante });
     if (cena) {
       // espera um quadro desenhado antes de aparecer (evita piscar o canvas vazio)
       requestAnimationFrame(() => canvas.parentElement.classList.add("pronta"));

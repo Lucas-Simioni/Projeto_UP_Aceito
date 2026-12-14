@@ -1,8 +1,8 @@
-/* Fundo das telas de acesso: aquarela serenity sobre papel, com um fio dourado atravessando.
+/* Fundo das telas de acesso: aquarela serenity sobre papel. (O fio dourado é 3D, em fio.js,
+ * para poder passar por dentro das alianças.)
  *
  * Tudo num único shader de tela cheia (sem imagens): ruído fractal deformado dá as manchas,
- * cada camada de pigmento escurece na borda como tinta que seca, o papel tem grão, e o fio
- * dourado é uma curva com brilho que varia ao longo dela, com respingos de ouro por perto.
+ * cada camada de pigmento escurece na borda como tinta que seca, e o papel tem grão.
  * As manchas se movem muito devagar. A composição deixa claros o canto da assinatura
  * (embaixo à esquerda) e o centro, onde ficam as alianças.
  */
@@ -36,9 +36,6 @@ const FRAG = /* glsl */ `
   }
   vec3 sobre(vec3 base, vec4 tinta) { return mix(base, base * tinta.rgb * 1.02, tinta.a); }
 
-  // Fio dourado: y = f(x). Devolve distância em pixels e a posição ao longo do fio.
-  float curva(float x) { return .18 + .16 * sin(x * 3.1 + 1.2) + .07 * sin(x * 7.3 + .4) + x * .42; }
-
   void main() {
     vec2 px = vUv * uRes;
     float aspecto = uRes.x / uRes.y;
@@ -66,28 +63,6 @@ const FRAG = /* glsl */ `
     float fundo = fbm(p * 1.7 - w * .8 + vec2(-t, t * .5)) * .5 + peso * .6;
     cor = sobre(cor, pigmento(fundo + granulo, .80, vec3(.50, .59, .77), .45));             // azul profundo
     cor = sobre(cor, pigmento(fundo + granulo * 1.6, .92, vec3(.33, .42, .62), .35));       // azul-noite na ponta
-
-    // fio dourado
-    float x = vUv.x;
-    // no celular o fio passa acima da assinatura, entre as alianças e o topo
-    float y = curva(x * (1. + .15 * uCompacto)) + .015 * sin(uTempo * .15) + uCompacto * .4;
-    float dy = (curva(x + .001) - curva(x - .001)) / .002;
-    float dist = abs(vUv.y - y) * uRes.y / sqrt(1. + dy * dy * (uRes.y / uRes.x) * (uRes.y / uRes.x));
-    float fio = 1. - smoothstep(.55, 1.45, dist);
-    float brilho = .75 + .35 * ruido(vec2(x * 60., 0.)) + .25 * sin(x * 40. + uTempo * .8);
-    vec3 ouro = mix(vec3(.72, .58, .34), vec3(.93, .83, .60), brilho * .7);
-    cor = mix(cor, ouro, fio * .9);
-
-    // respingos de ouro perto do fio
-    vec2 celula = floor(px / 14.);
-    float sorte = hash(celula);
-    if (sorte > .985) {
-      vec2 centro = (celula + .5) * 14. + (vec2(hash(celula + 3.), hash(celula + 7.)) - .5) * 8.;
-      float perto = 1. - smoothstep(10., 90., abs(centro.y / uRes.y - curva(centro.x / uRes.x) - uCompacto * .4) * uRes.y);
-      float raio = 1. + hash(celula + 11.) * 2.2;
-      float ponto = 1. - smoothstep(raio - .6, raio + .6, length(px - centro));
-      cor = mix(cor, ouro, ponto * perto * .85);
-    }
 
     gl_FragColor = vec4(cor, 1.);
   }
