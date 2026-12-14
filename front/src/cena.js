@@ -48,10 +48,11 @@ const VERTEX = /* glsl */ `
   vec3 posicaoNaAlianca(float qual, float angulo, vec3 tubo) {
     // As duas alianças ficam em planos perpendiculares e passam uma por dentro da outra.
     float sentido = qual < .5 ? 1. : -1.;
-    float a = angulo + uTempo * .07 * sentido * (1. - uModo);
+    // as partículas correm devagar ao longo do aro (no solitário também: o ouro "escorre" pelo anel)
+    float a = angulo + uTempo * .07 * sentido;
     vec3 p = vec3(cos(a) * (RAIO + tubo.x), sin(a) * (RAIO + tubo.x), tubo.y);
     if (uModo > .5) {
-      // solitário: um anel só, no centro, parado (a luz é que corre); o aro afina perto da pedra
+      // solitário: um anel só, no centro
       return p;
     }
     if (qual < .5) {
@@ -81,7 +82,7 @@ const VERTEX = /* glsl */ `
       destino += .006 * vec3(sin(uTempo * .9 + aSorte.y * 40.), cos(uTempo * .7 + aSorte.y * 30.), 0.);
       // Luz de cima à esquerda: o lado iluminado do aro brilha, o outro fica em ouro velho;
       // as bordas da faixa pegam mais luz, como o bisel de uma aliança.
-      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.) * (1. - uModo);
+      float a = aDeslize.y + uTempo * .07 * (aDeslize.x < .5 ? 1. : -1.);
       // no solitário a luz corre devagar pelo aro, como quem gira o anel na mão
       float luz = .5 + .5 * cos(a - 2.2 + uModo * uTempo * .25);
       float bisel = smoothstep(.55, 1., abs(u));
