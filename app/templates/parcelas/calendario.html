@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block titulo %}Calendário de parcelas{% endblock %}
+{% block conteudo %}
+{% set aqui = url_for('parcelas.calendario_mes', mes=mes.chave) %}
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Parcelas</h1>
+    <p>O que vence em cada dia do mês, e os prazos para definir cada fornecedor.</p>
+  </div>
+  <div class="acoes">
+    {% with visao='calendario' %}{% include 'parcelas/_visao.html' %}{% endwith %}
+  </div>
+</div>
+
+<section class="cartao calendario" aria-labelledby="titulo-mes">
+  <header class="calendario-topo">
+    <a class="botao-icone" href="{{ url_for('parcelas.calendario_mes', mes=mes.anterior) }}" aria-label="Mês anterior">{{ m.icone('voltar') }}</a>
+    <h2 id="titulo-mes">{{ mes.titulo }}</h2>
+    <a class="botao-icone calendario-seguinte" href="{{ url_for('parcelas.calendario_mes', mes=mes.proximo) }}" aria-label="Mês seguinte">{{ m.icone('voltar') }}</a>
+    {% if mes.chave != mes_atual %}<a class="botao botao-texto botao-pequeno" href="{{ url_for('parcelas.calendario_mes') }}">Voltar para hoje</a>{% endif %}
+    <dl class="calendario-resumo">
+      <div><dt>No mês</dt><dd>{{ mes.total|moeda }}</dd></div>
+      <div><dt>Pago</dt><dd>{{ mes.pago|moeda }}</dd></div>
+      {% if mes.atrasado %}<div class="resumo-atrasado"><dt>Atrasado</dt><dd>{{ mes.atrasado|moeda }}</dd></div>{% endif %}
+    </dl>
+  </header>
+
+  {# Grade do mês (computador e tablet) #}
+  <table class="calendario-grade">
+    <caption class="sr-only">{{ mes.titulo }}: parcelas e prazos por dia</caption>
+    <thead><tr>{% for d in dias_semana %}<th scope="col" abbr="{{ d }}">{{ d }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for semana in mes.semanas %}
+      <tr>
+        {% for dia in semana %}
+        <td class="dia{% if not dia.do_mes %} fora{% endif %}{% if dia.hoje %} hoje{% endif %}{% if dia.data == casamento.data_casamento %} casamento{% endif %}{% if dia.tem_atraso %} com-atraso{% endif %}">
+          <span class="dia-numero"{% if dia.hoje %} aria-label="Hoje, {{ dia.data.day }}"{% endif %}>{{ dia.data.day }}</span>
+          {% if dia.data == casamento.data_casamento %}<span class="evento evento-casamento">O grande dia</span>{% endif %}
+          {% for categoria, prazo in dia.prazos %}
+            <a class="evento evento-prazo evento-{{ prazo.situacao|tom_prazo }}" href="{{ url_for('categorias.editar', categoria_id=categoria.id) }}">
+              <span class="evento-titulo">Definir {{ categoria.nome }}</span>
+            </a>
+          {% endfor %}
+          {% for parcela, situacao in dia.parcelas %}
+            {% set tom = situacao|tom %}
+            {% if parcela.paga %}
+              <span class="evento evento-parcela evento-{{ tom }}" title="{{ parcela.despesa.descricao }}, paga em {{ parcela.data_pagamento|data_br }}">
+                <span class="evento-valor">{{ parcela.valor|moeda }}</span>
+                <span class="evento-titulo">{{ parcela.despesa.categoria.nome }} {{ parcela.numero }}/{{ parcela.despesa.num_parcelas }}, paga</span>
+              </span>
+            {% else %}
+              <a class="evento evento-parcela evento-{{ tom }}" href="{{ url_for('parcelas.pagar', parcela_id=parcela.id, proximo=aqui) }}"
+                 data-pagar="{{ url_for('parcelas.pagar', parcela_id=parcela.id, proximo=aqui) }}"
+                 data-descricao="{{ parcela.despesa.descricao }} — parcela {{ parcela.numero }} de {{ parcela.despesa.num_parcelas }}"
+                 data-valor="{{ parcela.valor|moeda }}" data-vencimento="{{ parcela.data_vencimento|data_br }}"
+                 data-minimo="{{ parcela.despesa.data_contratacao.isoformat() }}"
+                 title="{{ parcela.despesa.descricao }}: {{ situacao|lower }}. Clique para registrar o pagamento.">
+                <span class="evento-valor">{{ parcela.valor|moeda }}</span>
+                <span class="evento-titulo">{{ parcela.despesa.categoria.nome }} {{ parcela.numero }}/{{ parcela.despesa.num_parcelas }}{% if situacao == "Atrasada" %}, atrasada{% endif %}</span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {# Agenda do mês (celular): só os dias com alguma coisa #}
+  <ol class="calendario-agenda">
+    {% for dia in mes.dias_com_algo %}
+      <li class="agenda-dia{% if dia.hoje %} hoje{% endif %}{% if dia.tem_atraso %} com-atraso{% endif %}">
+        <span class="data"><strong>{{ '%02d'|format(dia.data.day) }}</strong><span>{{ dias_semana[(dia.data.weekday() + 1) % 7] }}</span></span>
+        <ul>
+          {% for categoria, prazo in dia.prazos %}
+            <li class="evento-prazo evento-{{ prazo.situacao|tom_prazo }}"><a href="{{ url_for('categorias.editar', categoria_id=categoria.id) }}">Definir {{ categoria.nome }}</a> <span>{{ prazo.texto }}</span></li>
+          {% endfor %}
+          {% for parcela, situacao in dia.parcelas %}
+            <li class="evento-{{ situacao|tom }}">
+              <span class="agenda-texto"><strong>{{ parcela.valor|moeda }}</strong> {{ parcela.despesa.descricao }} <span>{{ parcela.numero }}/{{ parcela.despesa.num_parcelas }}</span></span>
+              {% if parcela.paga %}{{ m.selo(situacao) }}{% else %}{{ m.botao_pagar(parcela, aqui) }}{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% else %}
+      <li class="agenda-vazia">Nada vence neste mês.</li>
+    {% endfor %}
+  </ol>
+
+  <p class="calendario-legenda">
+    <span class="legenda legenda-neutro">A pagar</span>
+    <span class="legenda legenda-atencao">Vence em breve</span>
+    <span class="legenda legenda-critico">Atrasada</span>
+    <span class="legenda legenda-ok">Paga</span>
+    <span class="legenda legenda-prazo">Prazo para definir</span>
+  </p>
+</section>
+{% endblock %}

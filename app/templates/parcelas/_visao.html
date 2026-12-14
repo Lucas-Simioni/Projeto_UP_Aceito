@@ -1,0 +1,5 @@
+{# Alternância Lista | Calendário da tela de parcelas. #}
+<nav class="alternar-visao" aria-label="Forma de ver as parcelas">
+  <a href="{{ url_for('parcelas.lista') }}"{% if visao == 'lista' %} aria-current="page"{% endif %}>Lista</a>
+  <a href="{{ url_for('parcelas.calendario_mes') }}"{% if visao == 'calendario' %} aria-current="page"{% endif %}>Calendário</a>
+</nav>
