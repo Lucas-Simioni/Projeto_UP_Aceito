@@ -4,7 +4,7 @@ from flask_login import current_user, login_required
 
 from app.controllers.comum import aplicar_erro
 from app.forms import CasamentoForm
-from app.services import casamentos
+from app.services import casamentos, temas
 from app.services.erros import RegraNegocioErro
 from app.services.mensagens import mensagem
 
@@ -17,6 +17,8 @@ def editar():
     casamento = current_user.casamento
     primeiro_acesso = casamento is None
     form = CasamentoForm(obj=casamento)
+    if casamento is not None and not form.is_submitted():
+        form.tema.data = temas.tema_valido(casamento.tema)
     if form.validate_on_submit():
         try:
             _, criado = casamentos.salvar_casamento(
@@ -26,6 +28,7 @@ def editar():
                 local=form.local.data,
                 orcamento_total=form.orcamento_total.data,
                 convidados_estimados=form.convidados_estimados.data,
+                tema=form.tema.data,
             )
         except RegraNegocioErro as erro:
             aplicar_erro(form, erro)
@@ -35,4 +38,4 @@ def editar():
             else:
                 flash(mensagem("S01"), "sucesso")
             return redirect(url_for("painel.index"))
-    return render_template("casamento/form.html", form=form, primeiro_acesso=primeiro_acesso)
+    return render_template("casamento/form.html", form=form, primeiro_acesso=primeiro_acesso, temas=temas.TEMAS)

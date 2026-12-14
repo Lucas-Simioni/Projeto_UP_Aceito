@@ -19,6 +19,11 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, L
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = 12;
   Chart.defaults.color = "#4f5d78";
+  // Cores do tema do casal (variáveis de app.css): o gráfico acompanha a paleta escolhida.
+  const css = getComputedStyle(document.documentElement);
+  const cor = (nome, reserva) => css.getPropertyValue(nome).trim() || reserva;
+  const principal = cor("--azul", "#3f578a"), principalEscuro = cor("--azul-escuro", "#33487a");
+  const suave = cor("--serenity-suave", "#eef2f9"), claro = cor("--serenity-claro", "#e3eaf5"), medio = cor("--serenity-medio", "#7186b0");
 
   // Espera a fonte Hanken Grotesk carregar: o Chart.js mede os rótulos ao desenhar, e medir com a fonte
   // reserva cortava nomes longos como "Convites e papelaria".
@@ -34,9 +39,9 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, L
           label: "Planejado",
           data: dados.planejado,
           // Barra vazada com contorno: o planejado se distingue do contratado pela forma, não só pela cor.
-          backgroundColor: "#eef2f9",
-          hoverBackgroundColor: "#e3eaf5",
-          borderColor: "#7186b0",
+          backgroundColor: suave,
+          hoverBackgroundColor: claro,
+          borderColor: medio,
           borderWidth: 1.5,
           borderRadius: 4,
           borderSkipped: "start",
@@ -46,8 +51,8 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, L
         {
           label: "Contratado",
           data: dados.contratado,
-          backgroundColor: "#3f578a",
-          hoverBackgroundColor: "#33487a",
+          backgroundColor: principal,
+          hoverBackgroundColor: principalEscuro,
           borderRadius: 4,
           borderSkipped: "start",
           barPercentage: 0.9,

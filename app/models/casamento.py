@@ -22,6 +22,8 @@ class Casamento(db.Model):
     local = db.Column(db.String(150))
     orcamento_total = db.Column(db.Numeric(12, 2), nullable=False)
     convidados_estimados = db.Column(db.Integer)
+    # Paleta escolhida pelo casal (chave de app.services.temas.TEMAS); nulo = serenity.
+    tema = db.Column(db.String(20), nullable=True)
 
     usuario = db.relationship("Usuario", back_populates="casamento")
     categorias = db.relationship("Categoria", back_populates="casamento", order_by="Categoria.id")

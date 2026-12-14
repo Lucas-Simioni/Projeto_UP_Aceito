@@ -14,9 +14,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% if tema_chave != 'serenity' %}
+  {# Tema do casal (Meu casamento): troca só as variáveis de cor de app.css. #}
+  <style>:root { {% for nome, valor in tema_atual.variaveis().items() %}{{ nome }}: {{ valor }}; {% endfor %}}</style>
+  {% endif %}
   {% block cabeca %}{% endblock %}
 </head>
-<body{% block classe_corpo %}{% endblock %}>
+<body{% block classe_corpo %}{% endblock %} data-tema="{{ tema_chave }}">
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
   {% block corpo %}
   {% set secao = request.blueprint %}

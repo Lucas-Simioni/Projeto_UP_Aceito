@@ -1,12 +1,13 @@
 """Configuração do casamento (UC03, RN01–RN03) e criação das categorias padrão (RF04)."""
 from app.extensions import db
 from app.models import Casamento, Categoria
-from app.services import orcamento
+from app.services import orcamento, temas
 from app.services.erros import RegraNegocioErro
 
 
 def salvar_casamento(usuario, *, nome_casal: str, data_casamento, local: str | None,
-                     orcamento_total, convidados_estimados: int | None) -> tuple[Casamento, bool]:
+                     orcamento_total, convidados_estimados: int | None,
+                     tema: str | None = None) -> tuple[Casamento, bool]:
     """Cria (primeiro acesso) ou atualiza o casamento da conta.
 
     Devolve (casamento, criado). Ao criar, gera as oito categorias padrão com valor planejado zero.
@@ -29,6 +30,8 @@ def salvar_casamento(usuario, *, nome_casal: str, data_casamento, local: str | N
     casamento.local = (local or "").strip() or None
     casamento.orcamento_total = orcamento_total
     casamento.convidados_estimados = convidados_estimados
+    if tema is not None:
+        casamento.tema = temas.tema_valido(tema)
 
     if criado:
         db.session.flush()  # obtém o id para as categorias

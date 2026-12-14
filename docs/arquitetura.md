@@ -121,7 +121,7 @@ orçamento é **laranja queimado** (`--estouro`). Categoria sem valor planejado 
 - **Papel com damasco em alto-relevo** no fundo: `app/static/img/papel-damasco.svg`, gerado por `front/texturas/damasco.py`
   (treliça em ogiva, pérolas e flor; luz e sombra deslocadas em 1 px).
 - **Aquarela com fio dourado** nas telas de acesso: shader WebGL em `front/src/aquarela.js`, desenhado no mesmo canvas das alianças.
-- **Aquarela do convite**: `app/static/img/aquarela-convite.svg` (formas borradas e deformadas por ruído em filtro SVG).
+- **Aquarela do convite**: `app/templates/painel/_aquarela.html` (formas borradas e deformadas por ruído em filtro SVG).
 - Cartões viraram **folhas** (raio 6 px, sombra mínima); o convite tem **moldura dupla de fio dourado**.
 
 ### Tipografia
@@ -178,3 +178,14 @@ com a aba escondida, a animação pausa.
 | Categoria **definida** = tem pelo menos uma despesa. | Não pede um campo a mais; contratar já é definir. |
 | Prazo vencido sem definição = **alerta vermelho (A06)** e destaque em Próximas decisões. | É um atraso, como uma parcela vencida. A menos de 30 dias, atenção. |
 | "Sugerir prazos" preenche só categorias sem prazo e não definidas, com a antecedência comum no mercado (local 12 meses, buffet 10, foto 9, decoração e música 6, trajes 4, convites 3, outras 3); nunca antes de hoje + 14 dias nem depois do casamento. | Ponto de partida rápido, sem sobrescrever o que o casal já decidiu. |
+
+## 9. Calendário e temas do casal
+
+**Calendário de parcelas** (`/parcelas/calendario?mes=AAAA-MM`, `app/services/calendario.py`): semanas de domingo a
+sábado; cada parcela no dia do vencimento e cada prazo de definição no seu dia. Vermelho só para atrasado.
+No celular a grade vira agenda com os dias que têm alguma coisa. Sem mudança no banco.
+
+**Temas do casal** (`casamento.tema`, `app/services/temas.py`): 6 paletas prontas (Serenity, Rosé, Lavanda, Sálvia,
+Champanhe, Marinho). Cada uma troca só as variáveis de cor de `app.css` por um `<style>` no `<head>`; gráfico, aquarela
+e alianças do convite leem essas variáveis. Vermelho de atraso, laranja de estouro e dourado não mudam. O contraste de
+todas as paletas é conferido em teste (`tests/integration/test_temas.py`). As telas de acesso mantêm a marca serenity.

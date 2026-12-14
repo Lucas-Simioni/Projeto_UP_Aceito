@@ -26,6 +26,24 @@
       {{ m.campo(form.local, opcional=True, ajuda='Cerimônia ou festa.') }}
       {{ m.campo(form.convidados_estimados, opcional=True, ajuda='Só como referência.', min=0, inputmode='numeric') }}
     </div>
+    {# Paletas prontas, com contraste conferido. Vale para as telas de vocês; a tela de entrar mantém a marca. #}
+    <fieldset class="campo escolha-tema">
+      <legend>Tema</legend>
+      <p class="ajuda">As cores do app para vocês dois. Alertas de atraso continuam em vermelho em qualquer tema.</p>
+      <div class="temas">
+        {% for chave, tema in temas.items() %}
+          <label class="tema" style="--t-principal: {{ tema.principal }}; --t-claro: {{ tema.claro }}; --t-deco: {{ tema.decorativo }}; --t-casal: {{ tema.casal }}; --t-ceu: {{ tema.ceu }}">
+            <input type="radio" name="{{ form.tema.name }}" value="{{ chave }}"{% if (form.tema.data or 'serenity') == chave %} checked{% endif %} data-tema-opcao>
+            <span class="tema-amostra" aria-hidden="true">
+              <span class="tema-faixa"></span>
+              <span class="tema-pontos"><i></i><i></i><i></i></span>
+            </span>
+            <span class="tema-nome">{{ tema.nome }}</span>
+            <span class="tema-descricao">{{ tema.descricao }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
     <div class="formulario-acoes">
       <button type="submit" class="botao botao-primario">{{ m.icone('check') }}{{ 'Começar a planejar' if primeiro_acesso else 'Salvar' }}</button>
       {% if not primeiro_acesso %}<a class="botao botao-texto" href="{{ url_for('painel.index') }}">Cancelar</a>{% endif %}

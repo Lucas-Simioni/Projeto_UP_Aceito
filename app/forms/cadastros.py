@@ -8,6 +8,7 @@ from app.forms.base import (FILTROS_TELEFONE, FILTROS_TEXTO, FormularioBase, Int
 from app.models.dominios import Grupo, StatusFornecedor
 from app.services.mensagens import mensagem
 from app.services.prazos import CORES
+from app.services.temas import PADRAO as TEMA_PADRAO, TEMAS
 
 
 def _inteiro_ou_none(valor):
@@ -27,6 +28,8 @@ class CasamentoForm(FormularioBase):
     convidados_estimados = InteiroField("Convidados estimados", validators=[
         Optional(), NumberRange(min=0, message="Informe um número igual ou maior que zero."),
     ], description="Só como referência.")
+    tema = RadioField("Tema", choices=[(k, t.nome) for k, t in TEMAS.items()], default=TEMA_PADRAO,
+                      validators=[Optional()], validate_choice=False)
 
 
 class CategoriaForm(FormularioBase):
